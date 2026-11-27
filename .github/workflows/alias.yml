@@ -1,0 +1,22 @@
+# 考必過：替最新版補上固定檔名 kaobiguo-setup.exe（官網下載按鈕用）。之後的版本由 publish.yml 直接附上。
+name: alias
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/alias.yml']
+permissions:
+  contents: write
+jobs:
+  alias:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          VER=${TAG#v}
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "kaobiguo-setup-$VER.exe"
+          cp "kaobiguo-setup-$VER.exe" kaobiguo-setup.exe
+          gh release upload "$TAG" kaobiguo-setup.exe --repo "$GITHUB_REPOSITORY" --clobber

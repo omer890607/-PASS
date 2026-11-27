@@ -29,5 +29,6 @@ jobs:
           test "$(stat -c %s "$FILE")" = "$SIZE"
           test "$(openssl dgst -sha512 -binary "$FILE" | base64 -w0)" = "$SHA"
           NOTES=release/notes.md; test -f "$NOTES" || { echo "考必過 $VER" > notes.tmp; NOTES=notes.tmp; }
-          gh release create "v$VER" "$FILE" release/latest.json --repo "$GITHUB_REPOSITORY" --title "考必過 $VER" --notes-file "$NOTES" --target main
+          cp "$FILE" kaobiguo-setup.exe   # 固定檔名：官網的下載按鈕永遠指到最新版
+          gh release create "v$VER" "$FILE" kaobiguo-setup.exe release/latest.json --repo "$GITHUB_REPOSITORY" --title "考必過 $VER" --notes-file "$NOTES" --target main
           git push origin --delete "$GITHUB_REF_NAME"
