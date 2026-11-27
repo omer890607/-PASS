@@ -8,6 +8,7 @@
 <meta property="og:title" content="考必過｜116 年外語領隊（英語）備考軟體">
 <meta property="og:description" content="近五年官方考題 1,140 題，排成每天一條路徑。免費試用 15 天。">
 <meta property="og:image" content="img/icon-180.png">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -16,124 +17,159 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#EEF0EC;      /* 護照內頁：偏冷的灰綠紙 */
-  --sheet:#FAFBF8;      /* 票卡紙 */
-  --ink:#000;           /* 跟圖示同一個黑 */
-  --soft:#4D534F;       /* 次要文字 */
-  --rule:rgba(0,0,0,.16);
-  --go:#F05A28;         /* 只給主要按鈕 */
-  --stamp:#27408B;      /* 入境章的藍墨 */
+  --night:#000;                     /* 跟圖示同一個黑 */
+  --ink:#fff;
+  --soft:rgba(255,255,255,.68);
+  --rule:rgba(255,255,255,.17);
+  --sheet:#F4F5F1;                  /* 票卡紙 */
+  --go:#F05A28;                     /* 只給主要按鈕與進度 */
   --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
   --sans:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
   --num:"Barlow Condensed","Bahnschrift","Noto Sans TC",sans-serif;
-  --w:1120px;
+  --w:1160px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
-body{margin:0;overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.8;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48' viewBox='0 0 240 48'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.035'%3E%3Cpath d='M0 12c30-14 50 14 80 0s50-14 80 0 50 14 80 0'/%3E%3Cpath d='M0 24c30-14 50 14 80 0s50-14 80 0 50 14 80 0'/%3E%3Cpath d='M0 36c30-14 50 14 80 0s50-14 80 0 50 14 80 0'/%3E%3C/g%3E%3C/svg%3E")}
+html{-webkit-text-size-adjust:100%;background:var(--night)}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.8;overflow-x:clip}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .wrap{max-width:var(--w);margin:0 auto;padding:0 28px}
 .num{font-family:var(--num);font-weight:600;letter-spacing:.01em}
 
+/* 會動的防偽紋：整頁固定在最底層 */
+#ink{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;
+  background:radial-gradient(120% 80% at 70% 110%,#2a160d 0%,#000 60%)}
+main,header,.end{position:relative;z-index:1}
+
 /* 頂列 */
-.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;transition:background .3s ease}
+.top.solid{background:rgba(0,0,0,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:.06em}
-.brand img{width:36px;height:36px;border-radius:9px}
+.brand img{width:36px;height:36px;border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
 .top nav{display:flex;align-items:center;gap:30px;font-size:15px}
-.top nav a{text-decoration:none;padding:10px 0}
-.top nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.top nav .dl{border:1.5px solid var(--ink);border-radius:999px;padding:8px 18px;font-weight:700}
-.top nav .dl:hover{background:var(--ink);color:#fff;text-decoration:none}
+.top nav a{text-decoration:none;padding:10px 0;color:var(--soft)}
+.top nav a:hover{color:#fff}
+.top nav .dl{color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:7px 18px;font-weight:700}
+.top nav .dl:hover{background:#fff;color:#000}
 
-/* 主視覺 */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding:56px 0 110px}
-h1{font-family:var(--serif);font-weight:900;font-size:clamp(40px,5.6vw,74px);line-height:1.16;letter-spacing:.01em;margin:0 0 26px}
-.lead{font-size:19px;max-width:30em;margin:0 0 34px;color:#1c1f1d}
-.go{display:inline-flex;align-items:center;gap:12px;background:var(--go);color:#fff;text-decoration:none;font-weight:700;font-size:20px;padding:17px 30px;border-radius:14px;box-shadow:0 2px 0 #B8431B;transition:transform .12s ease}
-.go:hover{transform:translateY(-1px)}
-.go:active{transform:translateY(1px);box-shadow:none}
-.go svg{flex:none}
-.fine{margin:16px 0 0;font-size:14.5px;color:var(--soft)}
+/* 第一幕 */
+.hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center;padding:110px 0 90px}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(44px,6.4vw,92px);line-height:1.12;letter-spacing:.01em;margin:0 0 28px}
+h1 span{display:block;overflow:hidden;padding-bottom:.06em;white-space:nowrap}
+h1 span i{display:block;font-style:normal;transform:translateY(110%);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+h1 span:nth-child(2) i{animation-delay:.12s}
+h1 span:nth-child(3) i{animation-delay:.24s}
+@keyframes rise{to{transform:none}}
+.lead{font-size:19px;max-width:29em;margin:0 0 36px;color:rgba(255,255,255,.86)}
+.go{display:inline-flex;align-items:center;gap:12px;background:var(--go);color:#fff;text-decoration:none;font-weight:700;font-size:20px;padding:17px 30px;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 18px 50px -14px rgba(240,90,40,.75);transition:transform .15s ease,box-shadow .2s ease}
+.go:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 24px 60px -14px rgba(240,90,40,.95)}
+.go:active{transform:translateY(1px)}
+.fine{margin:18px 0 0;font-size:14.5px;color:var(--soft)}
+.cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:13px;letter-spacing:.3em;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:10px}
+.cue::after{content:"";width:1px;height:38px;background:linear-gradient(#fff,transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-/* 登機證 */
-.pass{position:relative;display:grid;grid-template-columns:1fr 116px;background:var(--sheet);border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 30px 60px -34px rgba(0,0,0,.45);transform:rotate(-2.2deg)}
-.pass-main{padding:26px 28px 24px;border-right:2px dashed var(--rule);position:relative}
-.pass-main::before,.pass-main::after{content:"";position:absolute;right:-12px;width:22px;height:22px;border-radius:50%;background:var(--paper)}
+/* 登機證：跟著游標傾斜，表面有一道反光 */
+.stage{perspective:1400px;display:grid;place-items:center}
+.pass{--rx:8deg;--ry:-14deg;--gx:30%;--gy:20%;position:relative;width:min(100%,520px);display:grid;grid-template-columns:1fr 112px;color:#000;background:var(--sheet);border-radius:18px;transform:rotateX(var(--rx)) rotateY(var(--ry)) rotate(-2deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 60px 120px -30px rgba(0,0,0,.9),0 0 90px -20px rgba(240,90,40,.28);animation:float 7s ease-in-out infinite}
+.pass.live{animation:none;transition:transform .12s linear}
+@keyframes float{50%{transform:rotateX(4deg) rotateY(-9deg) rotate(-1deg) translateY(-12px)}}
+.pass::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:radial-gradient(60% 50% at var(--gx) var(--gy),rgba(255,255,255,.75),transparent 60%);mix-blend-mode:soft-light}
+.pass-main{padding:26px 28px 24px;border-right:2px dashed rgba(0,0,0,.2);position:relative}
+.pass-main::before,.pass-main::after{content:"";position:absolute;right:-12px;width:22px;height:22px;border-radius:50%;background:#000}
 .pass-main::before{top:-11px}.pass-main::after{bottom:-11px}
-.pass-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--soft);margin-bottom:18px}
-.pass-head b{color:var(--ink);font-size:15px;letter-spacing:.14em}
+.pass-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#4D534F;margin-bottom:18px}
+.pass-head b{color:#000;font-size:15px;letter-spacing:.14em}
 .route{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:14px;margin-bottom:22px}
-.route small{display:block;font-size:12.5px;color:var(--soft);line-height:1.4}
+.route small{display:block;font-size:12.5px;color:#4D534F;line-height:1.4}
 .route strong{font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.15}
-.route i{height:1.5px;background:var(--ink);margin-bottom:16px;position:relative}
-.route i::after{content:"";position:absolute;right:-1px;top:-4px;border-left:9px solid var(--ink);border-top:4.75px solid transparent;border-bottom:4.75px solid transparent}
+.route > i{height:1.5px;background:#000;margin-bottom:16px;position:relative}
+.route > i::after{content:"";position:absolute;right:-1px;top:-4px;border-left:9px solid #000;border-top:4.75px solid transparent;border-bottom:4.75px solid transparent}
 .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;margin:0}
-.cells div{border-top:1px solid var(--rule);padding-top:8px}
-.cells dt{font-size:12.5px;color:var(--soft);line-height:1.4}
+.cells div{border-top:1px solid rgba(0,0,0,.16);padding-top:8px}
+.cells dt{font-size:12.5px;color:#4D534F;line-height:1.4}
 .cells dd{margin:0;font-size:17px;font-weight:700;line-height:1.35}
 .cells dd.num{font-size:30px;line-height:1.05}
 .cells .wide{grid-column:1/-1}
-.subj{display:flex;flex-wrap:wrap;gap:0 16px}
-.subj span{white-space:nowrap}
+.subj{display:flex;flex-wrap:wrap;gap:0 16px}.subj span{white-space:nowrap}
 .bars{height:38px;margin-top:20px;background:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px,#000 5px 6px,transparent 6px 10px,#000 10px 13px,transparent 13px 15px,#000 15px 16px,transparent 16px 21px)}
-.pass-stub{background:var(--ink);color:#fff;border-radius:0 18px 18px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 0}
+.pass-stub{background:#000;color:#fff;border-radius:0 18px 18px 0;box-shadow:0 0 0 1px rgba(255,255,255,.2) inset;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 0}
 .pass-stub img{width:54px;height:54px;border-radius:13px;border:1px solid rgba(255,255,255,.28)}
 .pass-stub span{writing-mode:vertical-rl;letter-spacing:.42em;font-size:14px;font-weight:500}
 .pass-stub b{font-family:var(--num);font-size:30px;font-weight:600;line-height:1}
-.chop{position:absolute;left:-58px;bottom:-78px;width:132px;height:132px;transform:rotate(14deg);mix-blend-mode:multiply;opacity:.86;pointer-events:none}
+.chop{position:absolute;left:-52px;bottom:-70px;width:128px;height:128px;transform:rotate(14deg);pointer-events:none}
 
-/* 軟體畫面 */
-.shot{margin:0;border-radius:16px;overflow:hidden;background:var(--sheet);box-shadow:0 0 0 1px rgba(0,0,0,.12),0 40px 80px -48px rgba(0,0,0,.5)}
-.shot + figcaption,.cap{font-size:14.5px;color:var(--soft);margin:14px 2px 0}
+/* 第二幕：畫面從遠處推到眼前 */
+.pin{position:relative}
+.pin > .hold{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+#open{height:230vh}
+#open .hold{perspective:1600px}
+.screen{--p:0;width:min(92vw,1240px);margin:0;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 80px 160px -40px #000,0 0 140px -30px rgba(240,90,40,.3);
+  transform:translateY(calc((1 - var(--p))*12vh)) rotateX(calc((1 - var(--p))*32deg)) scale(calc(.56 + var(--p)*.44));transform-origin:50% 100%;will-change:transform}
+.say{--p:0;position:absolute;left:0;right:0;top:13vh;text-align:center;padding:0 24px;opacity:calc(1 - var(--p)*2.6);transform:translateY(calc(var(--p)*-40px))}
+.say h2{margin:0}
+.say p{margin:10px auto 0;color:var(--soft);max-width:30em}
 
-section{padding:92px 0 0}
-h2{font-family:var(--serif);font-weight:900;font-size:clamp(30px,3.6vw,46px);line-height:1.25;margin:0 0 14px}
-.sub{max-width:34em;margin:0 0 44px;color:#1c1f1d}
+h2{font-family:var(--serif);font-weight:900;font-size:clamp(30px,4vw,54px);line-height:1.22;margin:0 0 14px}
+.sub{max-width:34em;margin:0 0 46px;color:rgba(255,255,255,.82)}
+section.flow{padding-top:120px}
 
 /* 數字 */
-.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);margin:0}
-.facts div{padding:22px 22px 6px 0;border-right:1px solid var(--rule)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #fff;margin:0}
+.facts div{padding:24px 22px 6px 0;border-right:1px solid var(--rule)}
 .facts div + div{padding-left:22px}
 .facts div:last-child{border-right:0}
-.facts dd{margin:0;font-family:var(--num);font-weight:600;font-size:clamp(54px,7vw,92px);line-height:.95}
-.facts dt{font-size:15px;margin-top:10px;line-height:1.6}
+.facts dd{margin:0;font-family:var(--num);font-weight:600;font-size:clamp(58px,8vw,112px);line-height:.95;font-variant-numeric:tabular-nums}
+.facts dt{font-size:15px;margin-top:12px;line-height:1.6;color:var(--soft)}
 
-/* 一節的路線 */
-.leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);counter-reset:leg;position:relative}
-.leg::before{content:"";position:absolute;left:11px;right:calc(100%/6 - 11px);top:11px;height:1.5px;background:var(--ink)}
-.leg li{counter-increment:leg;position:relative;padding:40px 18px 0 0}
-.leg li::before{content:counter(leg);position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;background:var(--sheet);border:1.5px solid var(--ink);font-family:var(--num);font-weight:600;font-size:15px;line-height:20px;text-align:center}
-.leg li:last-child::before{background:var(--ink);color:#fff}
-.leg b{display:block;font-size:18px;line-height:1.4;margin-bottom:6px}
-.leg span{font-size:14.5px;line-height:1.65;color:var(--soft);display:block}
+/* 第三幕：一節的六站，捲動就是往前走 */
+#legs{height:460vh;margin-top:60px}
+#legs .hold{place-items:stretch}
+.legs{--p:0;width:100%;display:grid;grid-template-rows:auto 1fr auto;height:100%;padding-top:110px;padding-bottom:64px}
+.legs h2{margin:0}
+.stops{position:relative}
+.stop{position:absolute;inset:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5vw;opacity:0;transform:translateY(34px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.stop.on{opacity:1;transform:none}
+.stop.was{transform:translateY(-34px)}
+.stop b.n{font-family:var(--num);font-weight:600;font-size:clamp(150px,30vh,340px);line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.9);min-width:.55em}
+.stop h3{font-family:var(--serif);font-weight:900;font-size:clamp(34px,5vw,72px);line-height:1.15;margin:0 0 14px}
+.stop p{margin:0;font-size:clamp(17px,1.6vw,21px);color:rgba(255,255,255,.82);max-width:22em}
+.track{position:relative;height:56px}
+.track::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:var(--rule)}
+.track i{position:absolute;left:0;top:8px;height:3px;width:calc(var(--p)*100%);background:var(--go);box-shadow:0 0 18px rgba(240,90,40,.9)}
+.track ol{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;position:relative}
+.track li{width:19px;height:19px;border-radius:50%;background:#000;border:1.5px solid rgba(255,255,255,.5);position:relative;transition:background .3s,border-color .3s}
+.track li.on{background:#fff;border-color:#fff}
+.track li span{position:absolute;top:28px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13.5px;color:var(--soft)}
+.track li:first-child span{left:0;transform:none}
+.track li:last-child span{left:auto;right:0;transform:none}
 
-/* 功能：條列，不做卡片 */
+.duo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:center}
+.duo p{max-width:26em;color:rgba(255,255,255,.82)}
+.shot{margin:0;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 60px 120px -50px #000}
+
 .list{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;margin:0}
 .list div{border-top:1px solid var(--rule);padding:22px 0 26px;display:grid;grid-template-columns:8.5em 1fr;gap:18px}
 .list dt{font-weight:700}
-.list dd{margin:0;font-size:16px;color:#1c1f1d}
+.list dd{margin:0;font-size:16px;color:rgba(255,255,255,.78)}
 
-.duo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:center}
-.duo p{max-width:26em}
-
-/* 價格 */
-.fare{display:grid;grid-template-columns:1fr 1fr;background:var(--sheet);border-radius:18px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+/* 價格：一張票根 */
+.fare{display:grid;grid-template-columns:1fr 1fr;background:var(--sheet);color:#000;border-radius:18px;box-shadow:0 60px 120px -50px #000}
 .fare > div{padding:38px 40px 40px}
-.fare > div + div{border-left:2px dashed var(--rule)}
-.fare h3{margin:0 0 6px;font-size:16px;font-weight:500;color:var(--soft)}
-.fare .big{font-family:var(--num);font-weight:600;font-size:72px;line-height:1;margin:0 0 4px}
+.fare > div + div{border-left:2px dashed rgba(0,0,0,.2)}
+.fare h3{margin:0 0 6px;font-size:16px;font-weight:500;color:#4D534F}
+.fare .big{font-family:var(--num);font-weight:600;font-size:76px;line-height:1;margin:0 0 4px}
 .fare .big small{font-family:var(--sans);font-size:17px;font-weight:500;margin-left:8px}
 .fare ul{margin:18px 0 0;padding:0;list-style:none;font-size:16px}
-.fare li{padding:9px 0;border-top:1px solid var(--rule)}
+.fare li{padding:9px 0;border-top:1px solid rgba(0,0,0,.16)}
+.cap{font-size:14.5px;color:var(--soft);margin:16px 2px 0;max-width:46em}
 
-/* 安裝 */
 .steps{margin:0;padding:0;list-style:none;counter-reset:s;max-width:44em}
-.steps li{counter-increment:s;display:grid;grid-template-columns:54px 1fr;padding:18px 0;border-top:1px solid var(--rule)}
-.steps li::before{content:counter(s);font-family:var(--num);font-weight:600;font-size:34px;line-height:1.1}
-.steps b{font-weight:700}
+.steps li{counter-increment:s;display:grid;grid-template-columns:54px 1fr;padding:18px 0;border-top:1px solid var(--rule);color:rgba(255,255,255,.82)}
+.steps li::before{content:counter(s);font-family:var(--num);font-weight:600;font-size:34px;line-height:1.1;color:#fff}
+.steps b{font-weight:700;color:#fff}
 
 details{border-top:1px solid var(--rule);max-width:44em}
 details:last-of-type{border-bottom:1px solid var(--rule)}
@@ -141,141 +177,177 @@ summary{cursor:pointer;font-weight:700;padding:18px 34px 18px 0;list-style:none;
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";position:absolute;right:4px;top:13px;font-family:var(--num);font-size:28px;line-height:1.2}
 details[open] summary::after{content:"–"}
-details p{margin:0 0 20px;max-width:38em;font-size:16px;color:#1c1f1d}
+details p{margin:0 0 20px;max-width:38em;font-size:16px;color:rgba(255,255,255,.78)}
 
-.end{margin-top:110px;background:var(--ink);color:#fff;padding:76px 0 40px}
-.end h2{color:#fff;margin-bottom:26px}
-.end .fine{color:rgba(255,255,255,.72)}
-.foot{margin-top:70px;padding-top:26px;border-top:1px solid rgba(255,255,255,.22);font-size:13.5px;line-height:1.85;color:rgba(255,255,255,.72);display:grid;grid-template-columns:1.6fr 1fr;gap:40px}
+.end{padding:150px 0 40px;text-align:center}
+.end h2{font-size:clamp(40px,7vw,104px);margin-bottom:34px}
+.foot{margin-top:120px;padding-top:26px;border-top:1px solid var(--rule);font-size:13.5px;line-height:1.85;color:var(--soft);display:grid;grid-template-columns:1.6fr 1fr;gap:40px;text-align:left}
 .foot a{color:#fff}
 
 @media (max-width:920px){
-  .hero{grid-template-columns:1fr;gap:64px;padding:28px 0 96px}
-  .pass{max-width:520px;margin:0 6px 30px 22px}
-  .leg{grid-template-columns:1fr;gap:0}
-  .leg::before{left:11px;right:auto;top:11px;bottom:40px;width:1.5px;height:auto}
-  .leg li{padding:0 0 26px 44px}
+  .hero{grid-template-columns:1fr;gap:70px;padding:120px 0 120px}
+  .cue{display:none}
   .list,.duo,.fare,.foot{grid-template-columns:1fr}
-  .fare > div + div{border-left:0;border-top:2px dashed var(--rule)}
+  .fare > div + div{border-left:0;border-top:2px dashed rgba(0,0,0,.2)}
   .facts{grid-template-columns:1fr 1fr}
   .facts div:nth-child(2){border-right:0}
   .facts div:nth-child(n+3){border-top:1px solid var(--rule)}
   .facts div:nth-child(3){padding-left:0}
   .top nav a:not(.dl){display:none}
-  section{padding-top:72px}
+  section.flow{padding-top:90px}
+  .stop{grid-template-columns:1fr;gap:10px;align-content:center}
+  .stop b.n{font-size:150px}
+  .track li span{display:none}
+  .say{top:16vh}
 }
 @media (max-width:520px){
   body{font-size:16px}
   .wrap{padding:0 20px}
-  .pass{grid-template-columns:1fr 78px;margin-left:10px}
+  .pass{grid-template-columns:1fr 78px}
   .pass-main{padding:20px 18px}
   .pass-head span{display:none}
+  .cells{grid-template-columns:1fr 1fr}
   .cells dd{font-size:15.5px}
   .route strong{font-size:26px}
-  .cells{grid-template-columns:1fr 1fr}
+  .chop{width:96px;height:96px;left:-14px;bottom:-58px}
   .list div{grid-template-columns:1fr;gap:4px}
   .fare > div{padding:28px 24px}
+  .fare .big{font-size:60px}
   .go{font-size:18px;padding:16px 22px}
-  .chop{width:96px;height:96px;left:-14px;bottom:-62px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.go{transition:none}}
+
+/* 減少動態：不釘住、不傾斜，六站改成一般清單 */
+@media (prefers-reduced-motion:reduce){
+  h1 span i{animation:none;transform:none}
+  .pass{animation:none}
+  .cue::after{animation:none}
+  #open,#legs{height:auto}
+  .pin > .hold{position:static;height:auto;overflow:visible;display:block}
+  .screen{transform:none;margin:0 auto}
+  .say{position:static;opacity:1;transform:none;padding:90px 24px 40px}
+  .legs{display:block;padding-top:110px;padding-bottom:0}
+  .stops{margin-top:40px}
+  .stop{position:static;opacity:1;transform:none;gap:28px;padding:22px 0;border-top:1px solid var(--rule)}
+  .stop b.n{font-size:80px}
+  .track{display:none}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
+<canvas id="ink" aria-hidden="true"></canvas>
+
+<header class="top" id="top">
+  <div class="wrap">
     <a class="brand" href="#" aria-label="考必過 首頁"><img src="img/icon.svg" alt="" width="36" height="36">考必過</a>
     <nav aria-label="主要">
-      <a href="#path">怎麼讀</a>
+      <a href="#legs">怎麼讀</a>
       <a href="#fare">價格</a>
       <a href="#install">安裝</a>
       <a class="dl" href="https://github.com/omer890607/-PASS/releases/latest/download/kaobiguo-setup.exe">下載</a>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <main>
-  <div class="hero">
-    <div>
-      <h1>每天只按<br>一個鍵：繼續。</h1>
-      <p class="lead">考必過把 111–115 年外語領隊（英語）官方考題排成一條每天走的路。今天該複習什麼、讀哪一節、哪一科要模擬考，軟體排好，你照著走。</p>
-      <a class="go" href="https://github.com/omer890607/-PASS/releases/latest/download/kaobiguo-setup.exe">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v10m0 0 4-4m-4 4-4-4M3.5 16.5h13" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        下載 Windows 版
-      </a>
-      <p class="fine">免費試用 15 天，不用先付款。Windows 10／11，約 120 MB。</p>
-    </div>
-
-    <div class="pass" role="img" aria-label="登機證樣式的示意：從今天到 116 年領隊考試，四科、1,140 題、235 節">
-      <div class="pass-main">
-        <div class="pass-head"><b>STUDY PASS</b><span>116 年外語領隊（英語）</span></div>
-        <div class="route">
-          <div><small>出發</small><strong>今天</strong></div>
-          <i></i>
-          <div><small>抵達</small><strong>考試日</strong></div>
-        </div>
-        <dl class="cells">
-          <div><dt>考題</dt><dd class="num">1,140</dd></div>
-          <div><dt>小節</dt><dd class="num">235</dd></div>
-          <div><dt>登機口</dt><dd>繼續</dd></div>
-          <div class="wide"><dt>科目</dt><dd class="subj"><span>實務</span><span>法規</span><span>觀光資源</span><span>英語</span></dd></div>
-        </dl>
-        <div class="bars"></div>
-        <svg class="chop" viewBox="0 0 140 140" aria-hidden="true">
-          <g fill="none" stroke="#27408B">
-            <circle cx="70" cy="70" r="64" stroke-width="3.5"/>
-            <circle cx="70" cy="70" r="44" stroke-width="1.5"/>
-          </g>
-          <defs><path id="arcT" d="M70 70m-53 0a53 53 0 1 1 106 0"/><path id="arcB" d="M70 70m-55 0a55 55 0 0 0 110 0"/></defs>
-          <g fill="#27408B" font-family="Barlow Condensed,Bahnschrift,sans-serif" font-weight="600" letter-spacing="3">
-            <text font-size="13"><textPath href="#arcT" startOffset="50%" text-anchor="middle">TOUR LEADER · ENGLISH</textPath></text>
-            <text font-size="12"><textPath href="#arcB" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">TAIWAN · STUDY</textPath></text>
-            <text x="70" y="66" font-size="30" text-anchor="middle" letter-spacing="1">116</text>
-            <text x="70" y="86" font-size="13" text-anchor="middle" letter-spacing="4">ADMITTED</text>
-          </g>
-        </svg>
+<main>
+  <div class="wrap" style="position:relative">
+    <div class="hero" id="hero">
+      <div>
+        <h1><span><i>每天，</i></span><span><i>只按一個鍵：</i></span><span><i>繼續。</i></span></h1>
+        <p class="lead">考必過把 111–115 年外語領隊（英語）官方考題排成一條每天走的路。今天該複習什麼、讀哪一節、哪一科要模擬考，軟體排好，你照著走。</p>
+        <a class="go" href="https://github.com/omer890607/-PASS/releases/latest/download/kaobiguo-setup.exe">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v10m0 0 4-4m-4 4-4-4M3.5 16.5h13" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          下載 Windows 版
+        </a>
+        <p class="fine">免費試用 15 天，不用先付款。Windows 10／11，約 120 MB。</p>
       </div>
-      <div class="pass-stub"><img src="img/icon.svg" alt="" width="54" height="54"><span>考必過</span><b>116</b></div>
+
+      <div class="stage">
+        <div class="pass" id="pass" role="img" aria-label="登機證樣式的示意：從今天到 116 年領隊考試，四科、1,140 題、235 節">
+          <div class="pass-main">
+            <div class="pass-head"><b>STUDY PASS</b><span>116 年外語領隊（英語）</span></div>
+            <div class="route">
+              <div><small>出發</small><strong>今天</strong></div>
+              <i></i>
+              <div><small>抵達</small><strong>考試日</strong></div>
+            </div>
+            <dl class="cells">
+              <div><dt>考題</dt><dd class="num">1,140</dd></div>
+              <div><dt>小節</dt><dd class="num">235</dd></div>
+              <div><dt>登機口</dt><dd>繼續</dd></div>
+              <div class="wide"><dt>科目</dt><dd class="subj"><span>實務</span><span>法規</span><span>觀光資源</span><span>英語</span></dd></div>
+            </dl>
+            <div class="bars"></div>
+            <svg class="chop" viewBox="0 0 140 140" aria-hidden="true">
+              <circle cx="70" cy="70" r="66" fill="#F4F5F1"/>
+              <g fill="none" stroke="#27408B">
+                <circle cx="70" cy="70" r="62" stroke-width="3.5"/>
+                <circle cx="70" cy="70" r="43" stroke-width="1.5"/>
+              </g>
+              <defs><path id="arcT" d="M70 70m-51 0a51 51 0 1 1 102 0"/><path id="arcB" d="M70 70m-53 0a53 53 0 0 0 106 0"/></defs>
+              <g fill="#27408B" font-family="Barlow Condensed,Bahnschrift,sans-serif" font-weight="600" letter-spacing="3">
+                <text font-size="13"><textPath href="#arcT" startOffset="50%" text-anchor="middle">TOUR LEADER · ENGLISH</textPath></text>
+                <text font-size="12"><textPath href="#arcB" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">TAIWAN · STUDY</textPath></text>
+                <text x="70" y="66" font-size="30" text-anchor="middle" letter-spacing="1">116</text>
+                <text x="70" y="86" font-size="13" text-anchor="middle" letter-spacing="4">ADMITTED</text>
+              </g>
+            </svg>
+          </div>
+          <div class="pass-stub"><img src="img/icon.svg" alt="" width="54" height="54"><span>考必過</span><b>116</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true">往下</div>
+  </div>
+
+  <div class="pin" id="open">
+    <div class="hold">
+      <div class="say" id="say"><h2>打開，就是今天的路</h2><p>不用想從哪裡開始。排好的那一步，就在畫面正中間。</p></div>
+      <figure class="screen" id="screen"><img src="img/home.jpg" width="1436" height="775" alt="考必過首頁：今日學習路徑、開始前必讀四科、一週行事曆與繼續按鈕"></figure>
     </div>
   </div>
 
-  <figure class="shot" style="margin:0"><img src="img/home.jpg" width="1436" height="775" alt="考必過首頁：今日學習路徑、開始前必讀四科、一週行事曆與繼續按鈕"></figure>
-  <p class="cap">首頁就是今天的路徑。右邊是這一週每天排了幾節、哪一天模擬考哪一科。</p>
-
-  <section aria-labelledby="h-facts">
+  <section class="flow wrap" aria-labelledby="h-facts">
     <h2 id="h-facts">內容都來自官方考題</h2>
     <p class="sub">題目與正解一律以考選部公布的為準。講義和解析是自己寫的，每一篇都標明是查證過來源，還是依題目推理整理。</p>
-    <dl class="facts">
-      <div><dd>1,140</dd><dt>題，111–115 年四科官方考題</dt></div>
-      <div><dd>235</dd><dt>節，一節大約 20 分鐘</dt></div>
-      <div><dd>71</dd><dt>個高頻專題，依每年占分排序</dt></div>
-      <div><dd>4</dd><dt>科：實務、法規、觀光資源、英語</dt></div>
+    <dl class="facts" id="facts">
+      <div><dd data-n="1140">1,140</dd><dt>題，111–115 年四科官方考題</dt></div>
+      <div><dd data-n="235">235</dd><dt>節，一節大約 20 分鐘</dt></div>
+      <div><dd data-n="71">71</dd><dt>個高頻專題，依每年占分排序</dt></div>
+      <div><dd data-n="4">4</dd><dt>科：實務、法規、觀光資源、英語</dt></div>
     </dl>
   </section>
 
-  <section id="path" aria-labelledby="h-path">
-    <h2 id="h-path">一節，這樣走完</h2>
-    <p class="sub">先考再讀，記得比較牢。每一節都是同一個順序，不用想下一步要做什麼。</p>
-    <ol class="leg">
-      <li><b>先試答</b><span>還沒讀就先答幾題，不計分，也不公布答案。</span></li>
-      <li><b>讀講義</b><span>這幾題背後的規定、背景和容易搞混的地方。</span></li>
-      <li><b>記憶小卡</b><span>把要背的翻面記一次。</span></li>
-      <li><b>講給自己聽</b><span>用自己的話講一遍，看得出哪裡還缺。</span></li>
-      <li><b>助教提問</b><span>一次問一個重點，講得出來才打勾。</span></li>
-      <li><b>最後測驗</b><span>全對才算讀完。答錯的隔天會再回來。</span></li>
-    </ol>
-  </section>
+  <div class="pin" id="legs">
+    <div class="hold">
+      <div class="wrap legs" id="legsBox">
+        <div><h2>一節，這樣走完</h2></div>
+        <div class="stops" id="stops">
+          <div class="stop on"><b class="n" aria-hidden="true">1</b><div><h3>先試答</h3><p>還沒讀就先答幾題。不計分，也不公布答案。先考再讀，記得比較牢。</p></div></div>
+          <div class="stop"><b class="n" aria-hidden="true">2</b><div><h3>讀講義</h3><p>這幾題背後的規定、背景，和容易搞混的地方，一次講清楚。</p></div></div>
+          <div class="stop"><b class="n" aria-hidden="true">3</b><div><h3>記憶小卡</h3><p>要背的東西，翻面記一次。</p></div></div>
+          <div class="stop"><b class="n" aria-hidden="true">4</b><div><h3>講給自己聽</h3><p>用自己的話講一遍。講不出來的地方，就是還沒懂的地方。</p></div></div>
+          <div class="stop"><b class="n" aria-hidden="true">5</b><div><h3>助教提問</h3><p>一次只問一個重點，講得出來才打勾。</p></div></div>
+          <div class="stop"><b class="n" aria-hidden="true">6</b><div><h3>最後測驗</h3><p>全對才算讀完。答錯的題，隔天會再回來找你。</p></div></div>
+        </div>
+        <div class="track" aria-hidden="true">
+          <i></i>
+          <ol id="dots"><li class="on"><span>先試答</span></li><li><span>讀講義</span></li><li><span>記憶小卡</span></li><li><span>講給自己聽</span></li><li><span>助教提問</span></li><li><span>最後測驗</span></li></ol>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <section aria-labelledby="h-lib">
+  <section class="flow wrap" aria-labelledby="h-lib">
     <div class="duo">
       <div>
         <h2 id="h-lib">讀完一節，<br>拼上一片</h2>
         <p>每個考點是一枚入境章，一節是一片拼圖。整章讀完就蓋上日期。讀了多少、還剩多少，翻開講義庫就看得到。</p>
       </div>
-      <figure class="shot" style="margin:0"><img src="img/library.jpg" width="1292" height="775" alt="講義庫的集章冊：每個考點一張拼圖，顯示已拼上的片數"></figure>
+      <figure class="shot"><img src="img/library.jpg" width="1292" height="775" alt="講義庫的集章冊：每個考點一張拼圖，顯示已拼上的片數"></figure>
     </div>
   </section>
 
-  <section aria-labelledby="h-list">
+  <section class="flow wrap" aria-labelledby="h-list">
     <h2 id="h-list">軟體替你排好的事</h2>
     <p class="sub">你只管讀。什麼時候該複習、錯的題什麼時候再出現，都不用自己記。</p>
     <dl class="list">
@@ -290,7 +362,7 @@ details p{margin:0 0 20px;max-width:38em;font-size:16px;color:#1c1f1d}
     </dl>
   </section>
 
-  <section id="fare" aria-labelledby="h-fare">
+  <section class="flow wrap" id="fare" aria-labelledby="h-fare">
     <h2 id="h-fare">先用 15 天，再決定</h2>
     <p class="sub">試用期間所有功能都開放。到期後想繼續，在軟體裡付款，付完自動開通。</p>
     <div class="fare">
@@ -316,7 +388,7 @@ details p{margin:0 0 20px;max-width:38em;font-size:16px;color:#1c1f1d}
     <p class="cap">付款由 Freemius 代收，可用信用卡或 PayPal。重複扣款或軟體無法使用時可以全額退款，完整的退款規則在軟體裡看得到。</p>
   </section>
 
-  <section id="install" aria-labelledby="h-install">
+  <section class="flow wrap" id="install" aria-labelledby="h-install">
     <h2 id="h-install">安裝，大約一分鐘</h2>
     <p class="sub">之後有新版，軟體會自己在背景下載，關掉時裝好，進度不受影響。</p>
     <ol class="steps">
@@ -326,7 +398,7 @@ details p{margin:0 0 20px;max-width:38em;font-size:16px;color:#1c1f1d}
     </ol>
   </section>
 
-  <section aria-labelledby="h-faq">
+  <section class="flow wrap" aria-labelledby="h-faq">
     <h2 id="h-faq">常被問到的</h2>
     <div style="height:18px"></div>
     <details><summary>有 Mac 或手機版嗎？</summary><p>目前只有 Windows 版。手機可以用瀏覽器連回自己的電腦來讀，但電腦要開著。</p></details>
@@ -335,22 +407,144 @@ details p{margin:0 0 20px;max-width:38em;font-size:16px;color:#1c1f1d}
     <details><summary>用了就會考過嗎？</summary><p>不會有人能保證。「考必過」是產品名稱，表達對考生的祝福，不代表保證及格。軟體能做的，是把該讀的排好、把忘掉的找回來；分數還是要靠你每天走完那條路。</p></details>
     <details><summary>換電腦怎麼辦？</summary><p>在舊電腦的設定頁匯出進度，到新電腦匯入就能接著讀。一個帳號可以在 2 台電腦使用。</p></details>
   </section>
-  </main>
-</div>
+</main>
 
 <div class="end">
   <div class="wrap">
-    <h2>今天就走第一節。</h2>
+    <h2>今天，走第一節。</h2>
     <a class="go" href="https://github.com/omer890607/-PASS/releases/latest/download/kaobiguo-setup.exe">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v10m0 0 4-4m-4 4-4-4M3.5 16.5h13" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       下載 Windows 版
     </a>
-    <p class="fine">免費試用 15 天。所有版本都在 <a href="https://github.com/omer890607/-PASS/releases" style="color:#fff">版本紀錄</a>。</p>
+    <p class="fine">免費試用 15 天。所有版本都在 <a href="https://github.com/omer890607/-PASS/releases">版本紀錄</a>。</p>
     <footer class="foot">
       <p>本軟體為非官方出版品，與考選部、交通部觀光署無隸屬關係，僅供輔助學習。題目來源為官方歷年考畢試題；講義與解析為自行撰寫。「考必過」是產品名稱，不代表保證及格。</p>
       <p>Pass（考必過）<br>使用問題與退款：<a href="mailto:paperon001@gmail.com">paperon001@gmail.com</a></p>
     </footer>
   </div>
 </div>
+
+<script>
+(function () {
+  'use strict';
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+
+  /* ---------- 會動的防偽紋（WebGL；不支援就留 CSS 漸層） ---------- */
+  var cv = document.getElementById('ink'), gl = null, uT, uR, uM, uS;
+  var mouse = [0.7, 0.4], aim = [0.7, 0.4];
+  try { gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+  if (gl) {
+    var vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    var fs = [
+      'precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;uniform float s;',
+      'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',
+      'float ln(float f,float w){float d=abs(fract(f)-.5);return smoothstep(w,0.,d);}',
+      'void main(){',
+      ' vec2 p=(gl_FragCoord.xy-.5*r)/r.y; vec2 q=p-(m-.5)*vec2(r.x/r.y,1.); float md=length(q);',
+      ' p.y+=s*.35;',
+      ' float sw=.22*exp(-md*md*5.);',
+      ' float a=p.y*7.+sin(p.x*2.1+t*.21)*1.25+sin(p.x*5.3-t*.16+p.y*3.)*.36+sw*sin(md*14.-t*1.4)*2.2;',
+      ' float b=p.y*7.-sin(p.x*1.7-t*.17+1.3)*1.4+cos(p.x*4.1+t*.12)*.3+sw*2.;',
+      ' float w=9./r.y;',
+      ' float l=ln(a,w)*.55+ln(b+.25,w)*.38;',
+      ' vec2 c0=(gl_FragCoord.xy-.5*r)/r.y;',
+      ' float fade=smoothstep(1.3,.15,length(c0*vec2(.7,1.05)));',
+      ' float spot=exp(-md*md*3.2);',
+      ' vec3 c=vec3(l)*(.10+.34*spot)*fade;',
+      ' c+=vec3(.94,.35,.16)*(.075*exp(-pow(length(c0-vec2(.55,-.62)),2.)*2.2)+.05*spot*l);',
+      ' c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.045;',
+      ' gl_FragColor=vec4(max(c,0.),1.);}'
+    ].join('\n');
+    var mk = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; };
+    var v = mk(gl.VERTEX_SHADER, vs), f = mk(gl.FRAGMENT_SHADER, fs);
+    if (v && f) {
+      var prog = gl.createProgram(); gl.attachShader(prog, v); gl.attachShader(prog, f); gl.linkProgram(prog);
+      if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        uT = gl.getUniformLocation(prog, 't'); uR = gl.getUniformLocation(prog, 'r'); uM = gl.getUniformLocation(prog, 'm'); uS = gl.getUniformLocation(prog, 's');
+      } else gl = null;
+    } else gl = null;
+  }
+  function size() {
+    if (!gl) return;
+    var d = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+  }
+  function paint(ms) {
+    if (!gl) return;
+    mouse[0] += (aim[0] - mouse[0]) * 0.06; mouse[1] += (aim[1] - mouse[1]) * 0.06;
+    var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    gl.uniform1f(uT, still ? 12 : ms / 1000); gl.uniform2f(uR, cv.width, cv.height); gl.uniform2f(uM, mouse[0], 1 - mouse[1]); gl.uniform1f(uS, scrollY / max * 6);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /* ---------- 登機證跟著游標傾斜 ---------- */
+  var pass = document.getElementById('pass'), hero = document.getElementById('hero');
+  if (!still && window.matchMedia('(hover: hover)').matches) {
+    hero.addEventListener('pointermove', function (e) {
+      var b = pass.getBoundingClientRect();
+      var x = clamp((e.clientX - b.left) / b.width), y = clamp((e.clientY - b.top) / b.height);
+      var nx = (e.clientX - (b.left + b.width / 2)) / innerWidth, ny = (e.clientY - (b.top + b.height / 2)) / innerHeight;
+      pass.classList.add('live');
+      pass.style.setProperty('--ry', (nx * 26).toFixed(2) + 'deg');
+      pass.style.setProperty('--rx', (-ny * 22).toFixed(2) + 'deg');
+      pass.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+      pass.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+    });
+    hero.addEventListener('pointerleave', function () { pass.classList.remove('live'); pass.style.removeProperty('--rx'); pass.style.removeProperty('--ry'); });
+  }
+  addEventListener('pointermove', function (e) { aim[0] = e.clientX / innerWidth; aim[1] = e.clientY / innerHeight; }, { passive: true });
+
+  /* ---------- 捲動帶動兩幕 ---------- */
+  var top = document.getElementById('top');
+  var open = document.getElementById('open'), screen = document.getElementById('screen'), say = document.getElementById('say');
+  var legs = document.getElementById('legs'), box = document.getElementById('legsBox');
+  var stops = [].slice.call(document.querySelectorAll('#stops .stop')), dots = [].slice.call(document.querySelectorAll('#dots li'));
+  var cur = 0;
+  function prog01(el) { var b = el.getBoundingClientRect(); return clamp(-b.top / Math.max(1, b.height - innerHeight)); }
+  function scenes() {
+    top.classList.toggle('solid', scrollY > 40);
+    if (still) return;
+    var p = prog01(open); var e = 1 - Math.pow(1 - clamp(p / 0.8), 3);
+    screen.style.setProperty('--p', e.toFixed(4)); say.style.setProperty('--p', e.toFixed(4));
+    var q = prog01(legs);
+    box.style.setProperty('--p', q.toFixed(4));
+    var i = Math.min(5, Math.floor(q * 6 * 0.999));
+    if (i !== cur) {
+      stops.forEach(function (s, k) { s.classList.toggle('on', k === i); s.classList.toggle('was', k < i); });
+      cur = i;
+    }
+    dots.forEach(function (d, k) { d.classList.toggle('on', q * 5 + 0.02 >= k); });
+  }
+
+  /* ---------- 數字跑上來（只跑一次） ---------- */
+  var facts = document.getElementById('facts');
+  if (!still && 'IntersectionObserver' in window) {
+    var nums = [].slice.call(facts.querySelectorAll('dd'));
+    nums.forEach(function (n) { n.textContent = '0'; });
+    new IntersectionObserver(function (es, ob) {
+      if (!es[0].isIntersecting) return; ob.disconnect();
+      var t0 = performance.now();
+      (function tick(now) {
+        var k = clamp((now - t0) / 1400), e = 1 - Math.pow(1 - k, 4);
+        nums.forEach(function (n) { n.textContent = Math.round(+n.dataset.n * e).toLocaleString('en-US'); });
+        if (k < 1) requestAnimationFrame(tick);
+      })(t0);
+    }, { threshold: 0.4 }).observe(facts);
+  }
+
+  var seen = true;
+  document.addEventListener('visibilitychange', function () { seen = !document.hidden; });
+  size(); scenes(); paint(0);
+  addEventListener('resize', function () { size(); scenes(); paint(performance.now()); });
+  if (still) { addEventListener('scroll', scenes, { passive: true }); return; }
+  (function loop(ms) { if (seen) { scenes(); paint(ms); } requestAnimationFrame(loop); })(0);
+})();
+</script>
 </body>
 </html>
