@@ -1,0 +1,33 @@
+# 考必過：把 upload/版本 分支裡的安裝檔分段組回來，核對大小與 SHA-512 後發佈成 GitHub Release，最後刪掉暫存分支。
+# 分段的原因：GitHub 一般檔案上限 100 MB，安裝檔約 120 MB。
+name: publish
+on:
+  push:
+    branches: ['upload/**']
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 組回安裝檔、核對、發佈
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f release/latest.json
+          VER=$(jq -r .version release/latest.json)
+          FILE=$(jq -r .file release/latest.json)
+          SIZE=$(jq -r .size release/latest.json)
+          SHA=$(jq -r .sha512 release/latest.json)
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$FILE" == "kaobiguo-setup-$VER.exe" ]]
+          [[ "$GITHUB_REF_NAME" == "upload/$VER" ]]
+          cat $(ls release/part-* | sort) > "$FILE"
+          test "$(stat -c %s "$FILE")" = "$SIZE"
+          test "$(openssl dgst -sha512 -binary "$FILE" | base64 -w0)" = "$SHA"
+          NOTES=release/notes.md; test -f "$NOTES" || { echo "考必過 $VER" > notes.tmp; NOTES=notes.tmp; }
+          gh release create "v$VER" "$FILE" release/latest.json --repo "$GITHUB_REPOSITORY" --title "考必過 $VER" --notes-file "$NOTES" --target main
+          git push origin --delete "$GITHUB_REF_NAME"
