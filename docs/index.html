@@ -217,6 +217,19 @@ details p{margin:0 0 20px;max-width:38em;font-size:16px;color:#27302B}
 }
 
 /* 減少動態：不釘住、不傾斜，六站改成一般清單 */
+/* 最近購買（真實付款紀錄；資料不足時整區不顯示） */
+.live[hidden]{display:none}
+.live-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px}
+.live-dl{font-size:15px;color:#27302B}.live-dl b{font-variant-numeric:tabular-nums}
+.board{margin-top:22px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);height:232px;overflow:hidden;position:relative}
+.board ul{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:baseline;height:58px;line-height:58px;border-bottom:1px solid var(--rule);font-size:17px}
+.board li b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board li span{font-size:14px;color:#27302B}.board li time{font-size:14px;font-variant-numeric:tabular-nums;color:#27302B}
+.board.roll ul{animation:boardRoll var(--dur,30s) linear infinite}
+.board.roll:hover ul{animation-play-state:paused}
+@keyframes boardRoll{to{transform:translateY(-50%)}}
+@media (prefers-reduced-motion:reduce){.board{height:auto;max-height:348px;overflow:auto}.board.roll ul{animation:none}}
 @media (prefers-reduced-motion:reduce){
   h1 span i{animation:none;transform:none}
   .pass{animation:none}
@@ -398,6 +411,12 @@ details p{margin:0 0 20px;max-width:38em;font-size:16px;color:#27302B}
     </ol>
   </section>
 
+  <section class="flow wrap live" id="live" aria-labelledby="h-live" hidden>
+    <div class="live-head"><h2 id="h-live">最近購買</h2><p class="live-dl" id="liveDl" hidden>安裝檔累計下載 <b id="liveDlN"></b> 次</p></div>
+    <p class="sub" id="liveSub">只顯示購買者自己取的暱稱和付款時間（台灣時間）。沒填暱稱的人不會出現在這裡。</p>
+    <div class="board" id="board" hidden><ul id="boardList"></ul></div>
+  </section>
+
   <section class="flow wrap" aria-labelledby="h-faq">
     <h2 id="h-faq">常被問到的</h2>
     <div style="height:18px"></div>
@@ -546,6 +565,35 @@ details p{margin:0 0 20px;max-width:38em;font-size:16px;color:#27302B}
   addEventListener('resize', function () { size(); scenes(); paint(performance.now()); });
   if (still) { addEventListener('scroll', scenes, { passive: true }); return; }
   (function loop(ms) { if (seen) { scenes(); paint(ms); } requestAnimationFrame(loop); })(0);
+})();
+</script>
+<script>
+/* 最近購買與下載次數：都是即時讀真實資料；讀不到或數量不足就整區不顯示 */
+(function(){
+  var SB='https://tmwmgypfhqijzhuokcfq.supabase.co', KEY='sb_publishable_DhUVDphV_Ot2IxD8HZtnlw_cMVsm4EY';
+  var sec=document.getElementById('live'), board=document.getElementById('board'), list=document.getElementById('boardList');
+  var shown=false; function show(){ if(!shown){ shown=true; sec.hidden=false; } }
+  function fmt(iso){ try{ return new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso)); }catch(e){ return ''; } }
+  function row(it){ var li=document.createElement('li'), b=document.createElement('b'), sp=document.createElement('span'), t=document.createElement('time');
+    b.textContent=String(it.name||'').slice(0,12); sp.textContent='已付款'; t.textContent=fmt(it.at); t.dateTime=it.at; li.appendChild(b); li.appendChild(sp); li.appendChild(t); return li; }
+  fetch(SB+'/rest/v1/rpc/public_buyers',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.ok?r.json():null;}).then(function(d){
+      var items=d&&Array.isArray(d.items)?d.items.filter(function(x){return x&&x.name&&x.at;}):[];
+      if(items.length<5) return;
+      items.forEach(function(it){ list.appendChild(row(it)); });
+      if(items.length>4 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        items.forEach(function(it){ var li=row(it); li.setAttribute('aria-hidden','true'); list.appendChild(li); });
+        board.style.setProperty('--dur',(items.length*3.2)+'s'); board.classList.add('roll');
+      }
+      board.hidden=false; show();
+    }).catch(function(){});
+  fetch('https://api.github.com/repos/omer890607/-PASS/releases?per_page=100').then(function(r){return r.ok?r.json():null;}).then(function(rs){
+      if(!Array.isArray(rs)) return; var n=0;
+      rs.forEach(function(r){ (r.assets||[]).forEach(function(a){ if(/\.exe$/.test(a.name)) n+=a.download_count||0; }); });
+      if(n<100) return; // 太少時不顯示
+      document.getElementById('liveDlN').textContent=n.toLocaleString('en-US'); document.getElementById('liveDl').hidden=false;
+      if(shown) return; document.getElementById('liveSub').hidden=true; document.getElementById('h-live').textContent='已經有人在用'; show();
+    }).catch(function(){});
 })();
 </script>
 </body>
