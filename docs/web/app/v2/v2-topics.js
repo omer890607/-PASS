@@ -80,6 +80,7 @@
   }
   async function renderTopic(root, param) {
     const id = param && typeof param === 'object' ? param.id : param;
+    if (!id) return T.goto('v2-library'); // 直接打開沒帶專題代號：回講義庫，不打 404
     const back = (param && param.back) || { view: 'v2-library', label: '回講義庫' };
     root.innerHTML = `<div class="v2-skel narrow" role="status" aria-label="載入中"><i></i><i></i><i></i></div>`;
     let d;

@@ -21,10 +21,15 @@
   const qLabel = x => [SHORT[x.subject] || SUBJ[x.subject] || '', x.past ? `歷屆 ${x.year} 年` : `${x.year} 年`, x.no ? `第 ${x.no} 題` : ''].filter(Boolean).join('・');
   const lvTag = lv => `<span class="ml-lv${lv >= 3 ? ' hot' : ''}" title="答錯幾次就升幾級">第 ${lv} 級</span>`;
   const bar = (i, n) => `<div class="v2x-bar"><i style="--p:${n ? Math.round(i / n * 100) / 100 : 0}"></i></div>`;
+  // 發音喇叭（語文科）：講義裡題目與選項都可以聽（講義本來就看得到答案，不會洩題）
+  const sayLang = x => (x && x.subject === 'english') ? (window.TLE_TRACK === 'japanese' ? 'ja-JP' : 'en-GB') : null;
+  const sayText = (text, fill) => { let t = String(text || '').replace(/（\d+）/g, ' ').replace(/[〔〕]/g, ''); const bl = t.match(/[_＿]{2,}/g) || []; t = t.replace(/[_＿]{2,}/g, (fill && bl.length === 1) ? ' ' + String(fill).replace(/[〔〕]/g, '') + ' ' : ' , '); return t.replace(/\s+/g, ' ').trim(); };
+  const say = (text, x, label) => V2.sayBtn ? V2.sayBtn(text, sayLang(x), label) : '';
+  const fmtDay = d => { if (!d) return ''; const [y, m, dd] = String(d).split('-').map(Number); const t = new Date(); const td = t.getFullYear() === y && t.getMonth() + 1 === m && t.getDate() === dd; return td ? '今天' : `${m} 月 ${dd} 日`; };
 
   /* 一輪的三個步驟 */
   function steps(phase) {
-    const at = { handout: 0, mock: 1, done: 2 }[phase];
+    const at = { handout: 0, wait: 1, mock: 1, done: 2 }[phase];
     const L = ['讀講義', '模擬考', '看結果'];
     return `<ol class="ml-steps" aria-label="這一輪的步驟">${L.map((t, i) => `<li class="${i < at ? 'done' : (i === at ? 'on' : '')}"${i === at ? ' aria-current="step"' : ''}><b class="num">${i + 1}</b>${t}</li>`).join('')}</ol>`;
   }
@@ -49,11 +54,13 @@
         <p>${d.cleared ? `${r ? `一共考了 ${r.no} 輪，` : ''}每一題都在錯題循環的模擬考答對了。之後練習再答錯的題，會以第 1 級回到這裡。` : '練習或模擬考答錯的題會自動收進來，之後一輪一輪讀講義、考模擬，答對才消除。'}</p></div></section>`;
     } else {
       const ph = r.phase;
-      const title = ph === 'handout' ? `第 ${r.no} 輪：先讀講義` : `第 ${r.no} 輪：講義讀完了，開始模擬考`;
+      const title = ph === 'handout' ? `第 ${r.no} 輪：先讀講義` : (ph === 'wait' ? `第 ${r.no} 輪：講義讀完了，${fmtDay(r.mock_ready_on)}再考` : `第 ${r.no} 輪：講義讀完了，開始模擬考`);
       const desc = ph === 'handout'
-        ? `這一輪 ${r.total} 題。講義列出每一題的題目、選項、官方答案和考點速懂，讀到最後按「讀完了」，就考這 ${r.total} 題。`
-        : `就考講義裡的 ${r.total} 題${r.answered ? `，已經答了 ${r.answered} 題` : ''}。答對的題從錯題本消除；答錯的升一級，下一輪再讀、再考。`;
-      const btn = ph === 'handout' ? '讀這一輪的講義' : (r.answered ? `繼續模擬考（${r.answered}/${r.total}）` : '開始模擬考');
+        ? `這一輪 ${r.total} 題。講義列出每一題的題目、選項、官方答案和考點速懂，讀到最後按「讀完了」，隔天再考這 ${r.total} 題。`
+        : (ph === 'wait'
+          ? `模擬考隔天才開，考的是記住了沒有，不是剛讀完的短期記憶。${fmtDay(r.mock_ready_on)}回來考這 ${r.total} 題（題目順序、選項位置都會打亂）。`
+          : `就考講義裡的 ${r.total} 題${r.answered ? `，已經答了 ${r.answered} 題` : ''}，題目順序和選項位置都打亂過。答對的題從錯題本消除；答錯的升一級，下一輪再讀、再考。`);
+      const btn = ph === 'handout' ? '讀這一輪的講義' : (ph === 'wait' ? '再看一次講義' : (r.answered ? `繼續模擬考（${r.answered}/${r.total}）` : '開始模擬考'));
       hero = `<section class="g-card o-card mk-hero ml-hero"><div><span class="v2x-chip">第 ${r.no} 輪・還有 ${d.active} 題</span>
         <h2>${esc(title)}</h2><p>${esc(desc)}</p>${steps(ph)}</div>
         <button type="button" class="v2-btn white go" id="mlGo">${btn}</button></section>`;
@@ -75,7 +82,7 @@
       <p class="disclaim">${esc(d.note || '')}</p>
     </div>`;
     const go = root.querySelector('#mlGo');
-    if (go) { go.onclick = () => T.goto(r.phase === 'handout' ? 'v2-mloop-read' : 'v2-mloop-mock'); }
+    if (go) { go.onclick = () => T.goto(r.phase === 'mock' ? 'v2-mloop-mock' : 'v2-mloop-read'); }
     root.querySelectorAll('[data-res]').forEach(b => { b.onclick = () => T.goto('v2-mloop-result', { round: Number(b.dataset.res) }); });
   }
 
@@ -108,8 +115,8 @@
     return `<article class="g-card read ml-q" id="mlq-${esc(x.id)}" aria-label="第 ${i + 1} 題">
       <div class="v2x-q-meta"><span>${i + 1} / ${n}・${esc(qLabel(x))}</span>${lvTag(x.level)}</div>
       ${psgHtml(x.passage, x.id, true)}
-      <p class="q-stem">${esc(x.stem)}</p>
-      <div class="opts" role="list">${keys.map(k => `<div role="listitem" class="opt2 ${acc.includes(k) ? 'right' : 'dim'}"><span class="k">${k}</span><span class="tx">${esc(x.options[k])}</span><span class="tg">${acc.includes(k) ? '官方答案' : ''}</span></div>`).join('')}</div>
+      <p class="q-stem">${esc(x.stem)}${say(sayText(x.stem, acc.length === 1 ? x.options[acc[0]] : ''), x, '聽題目的發音')}</p>
+      <div class="opts" role="list">${keys.map(k => `<div role="listitem" class="opt2 ${acc.includes(k) ? 'right' : 'dim'}"><span class="k">${k}</span><span class="tx">${esc(x.options[k])}</span>${say(sayText(x.options[k]), x, '聽選項 ' + k + ' 的發音')}<span class="tg">${acc.includes(k) ? '官方答案' : ''}</span></div>`).join('')}</div>
       <div class="v2x-verdict ok ml-ans">官方答案 ${esc(acc.join('、'))}${off.length ? `<span>${off.map(esc).join('・')}</span>` : ''}</div>
       ${teachHtml(x.teaching)}
       <div data-tpq="${esc(x.id)}"></div>
@@ -119,16 +126,18 @@
     root.innerHTML = skel(true);
     let d;
     try { d = await api('GET', '/api/v2/mistakes/loop/handout'); } catch (e) { return fail(root, e); }
-    if (!d.round || d.round.phase !== 'handout') return T.goto(d.round && d.round.phase === 'mock' ? 'v2-mloop-mock' : 'mistakes');
+    if (!d.round || (d.round.phase !== 'handout' && d.round.phase !== 'wait')) return T.goto(d.round && d.round.phase === 'mock' ? 'v2-mloop-mock' : 'mistakes');
+    const waiting = d.round.phase === 'wait';
     const n = d.items.length;
     root.innerHTML = `<div class="v2-wrap narrow">
       <div class="g-card tight stagebar"><div class="v2x-row"><div><div class="v2-label">錯題本・第 ${d.round.no} 輪講義</div><b style="font-size:18px" id="mlPos">讀到第 1 / ${n} 題</b></div>
         <button type="button" class="x-btn" aria-label="回錯題本" id="mlX">${I.x}</button></div><div id="mlBar">${bar(0, n)}</div></div>
       <section class="g-card o-card mk-hero"><div><span class="v2x-chip">讀完這 ${n} 題就考這 ${n} 題</span><h2>第 ${d.round.no} 輪講義</h2>
-        <p>每一題都附官方答案和考點速懂；有對應的高頻專題時，下面有「看整篇」。讀到最後按「讀完了」，就開始這一輪的模擬考。</p>${steps('handout')}</div></section>
+        <p>${waiting ? `講義已經讀完，模擬考${fmtDay(d.round.mock_ready_on)}才開；這裡可以再看一次。` : '每一題都附官方答案和考點速懂；有對應的高頻專題時，下面有「看整篇」。讀到最後按「讀完了」，隔天再考這一輪（不是靠剛讀完的短期記憶）。'}</p>${steps(d.round.phase)}</div></section>
       ${d.items.map((x, i) => handoutCard(x, i, n)).join('')}
-      <section class="g-card tight" id="mlEnd"><div class="q-foot"><span class="kbd">這 ${n} 題都讀過了嗎？</span><button type="button" class="v2-btn go" id="mlRead">讀完了，開始模擬考</button></div></section>
+      <section class="g-card tight" id="mlEnd"><div class="q-foot"><span class="kbd">${waiting ? `模擬考${fmtDay(d.round.mock_ready_on)}開` : `這 ${n} 題都讀過了嗎？`}</span>${waiting ? `<button type="button" class="v2-btn" id="mlBackHome">回錯題本</button>` : `<button type="button" class="v2-btn go" id="mlRead">讀完了，明天來考</button>`}</div></section>
     </div>`;
+    const bh = root.querySelector('#mlBackHome'); if (bh) bh.onclick = () => T.goto('mistakes');
     root.querySelector('#mlX').onclick = () => T.goto('mistakes');
     // 讀到第幾題（看得到哪一題就算讀到哪一題）
     if ('IntersectionObserver' in window) {
@@ -140,7 +149,8 @@
       }, { threshold: 0.25 });
       root.querySelectorAll('.ml-q').forEach(el => io.observe(el));
     }
-    root.querySelector('#mlRead').onclick = async (ev) => {
+    const rb = root.querySelector('#mlRead');
+    if (rb) rb.onclick = async (ev) => {
       ev.currentTarget.disabled = true;
       try { await api('POST', '/api/v2/mistakes/loop/read', { round: d.round.no }); } catch (e) { T.toast(e.message, 'err'); ev.currentTarget.disabled = false; return; }
       T.goto('v2-mloop-mock');
@@ -151,6 +161,29 @@
   async function renderMock(root) {
     root.innerHTML = skel(true);
     let d;
+    // 先看目前在哪一步（不會出錯的摘要）：還沒讀講義就回講義頁、沒有錯題就回錯題本，不直接打模擬考 API
+    try {
+      const s = await api('GET', '/api/v2/mistakes');
+      if (s.empty || !s.round) return T.goto('mistakes');
+      if (s.round.phase === 'handout') return T.goto('v2-mloop-read');
+      if (s.round.phase === 'done') return T.goto('v2-mloop-result', { round: s.round.no });
+      if (s.round.phase === 'wait') {
+        const r = s.round;
+        root.innerHTML = `<div class="v2-wrap narrow"><section class="g-card o-card v2x-hero" style="min-height:0"><span class="v2x-chip">第 ${r.no} 輪・${r.total} 題</span>
+          <h2>講義讀完了，${fmtDay(r.mock_ready_on)}再考</h2>
+          <p class="v2-sub" style="color:#fff">隔一天才考，考的是真的記住了沒有，不是剛讀完的短期記憶。到時候題目順序和選項位置都會打亂。</p>${steps('wait')}
+          <div class="hero-actions"><button type="button" class="v2-btn white" id="mlReread" style="background:#fff;color:#17120F">再看一次講義</button><button type="button" class="v2-btn ghost" id="mlHome" style="color:#fff;border-color:rgba(255,255,255,.5)">回錯題本</button></div></section>
+          <p class="disclaim">真的想現在考？<button type="button" class="v2-link" id="mlForce">現在就考這一輪</button>（會比較像在考短期記憶）</p></div>`;
+        root.querySelector('#mlReread').onclick = () => T.goto('v2-mloop-read');
+        root.querySelector('#mlHome').onclick = () => T.goto('mistakes');
+        root.querySelector('#mlForce').onclick = async (ev) => {
+          ev.currentTarget.disabled = true;
+          try { await api('POST', '/api/v2/mistakes/loop/mock/open', { round: r.no, force: true }); } catch (e) { T.toast(e.message, 'err'); ev.currentTarget.disabled = false; return; }
+          renderMock(root);
+        };
+        return;
+      }
+    } catch (e) { return fail(root, e); }
     try { d = await api('GET', '/api/v2/mistakes/loop/mock'); } catch (e) {
       if (/講義/.test(e.message)) return T.goto('v2-mloop-read');
       return fail(root, e);
@@ -162,14 +195,16 @@
     function paint() {
       const x = queue[0];
       if (!x) return T.goto('v2-mloop-result', { round: no });
-      const keys = ['A', 'B', 'C', 'D', 'E'].filter(k => x.options[k] !== undefined);
+      const orig = ['A', 'B', 'C', 'D', 'E'].filter(k => x.options[k] !== undefined);
+      const keys = (x.order && x.order.length === orig.length) ? x.order : orig; // 畫面順序（洗過）；按鈕送回原本的代號
+      const shown = i => orig[i]; // 畫面上重新編號 A、B、C、D
       wrap.innerHTML = `<div class="g-card tight stagebar"><div class="v2x-row"><div><div class="v2-label">錯題本・第 ${no} 輪模擬考</div><b style="font-size:18px">第 ${done + 1} / ${n} 題</b></div>
           <button type="button" class="x-btn" aria-label="先離開，之後接著考" id="mlX">${I.x}</button></div>${bar(done, n)}</div>
         <section class="g-card read" aria-live="polite"><div class="v2x-q-meta"><span>${esc(qLabel(x))}</span><span>考完才公布對錯</span></div>
           ${psgHtml(x.passage, x.id)}
           <p class="q-stem">${esc(x.stem)}</p>
-          <div class="opts" role="group" aria-label="選項">${keys.map(k => `<button type="button" class="opt2" data-k="${k}" aria-label="選項 ${k}：${esc(x.options[k])}"><span class="k">${k}</span><span class="tx">${esc(x.options[k])}</span><span class="tg"></span></button>`).join('')}</div>
-          <p class="kbd" style="margin:12px 0 0">按 1–4 或 A–D 作答・這裡的作答不計分、不影響複習排程</p></section>`;
+          <div class="opts" role="group" aria-label="選項">${keys.map((k, i) => `<button type="button" class="opt2" data-k="${k}" data-pos="${shown(i)}" aria-label="選項 ${shown(i)}：${esc(x.options[k])}"><span class="k">${shown(i)}</span><span class="tx">${esc(x.options[k])}</span><span class="tg"></span></button>`).join('')}</div>
+          <p class="kbd" style="margin:12px 0 0">按 1–4 或 A–D 作答・選項位置已打亂・這裡的作答不計分、不影響複習排程</p></section>`;
       wrap.querySelector('#mlX').onclick = () => T.goto('mistakes');
       wrap.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => pick(b.dataset.k); });
     }
@@ -189,8 +224,9 @@
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const map = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', a: 'A', b: 'B', c: 'C', d: 'D' };
-      const k = map[String(e.key).toLowerCase()];
-      if (k && wrap.querySelector(`[data-k="${k}"]`)) { e.preventDefault(); pick(k); }
+      const pos = map[String(e.key).toLowerCase()];
+      const btn = pos && wrap.querySelector(`[data-pos="${pos}"]`);
+      if (btn) { e.preventDefault(); pick(btn.dataset.k); }
     }
     window.addEventListener('keydown', onKey);
     paint();
@@ -199,15 +235,28 @@
   /* ================= 一輪的結果 ================= */
   async function renderResult(root, param) {
     root.innerHTML = skel(true);
-    const no = param && param.round;
+    let no = param && param.round;
     let d;
-    try { d = await api('GET', '/api/v2/mistakes/loop/result' + (no ? '?round=' + encodeURIComponent(no) : '')); } catch (e) { return fail(root, e); }
+    if (!no) {
+      // 沒指定哪一輪（例如直接打開這一頁）：先用摘要確認有沒有考過，沒有就說明並回錯題本，不打結果 API
+      let s; try { s = await api('GET', '/api/v2/mistakes'); } catch (e) { return fail(root, e); }
+      if (!s.last) {
+        root.innerHTML = `<div class="v2-wrap narrow"><section class="g-card o-card v2x-hero" style="min-height:0"><span class="v2x-chip">錯題本</span>
+          <h2>還沒有考過任何一輪</h2><p>錯題循環是先讀講義、再考這些題；考完第一輪，這裡才會有結果。</p>
+          <button type="button" class="v2-btn white" id="mlBack">回錯題本</button></section></div>`;
+        root.querySelector('#mlBack').onclick = () => T.goto('mistakes');
+        return;
+      }
+      no = s.last.no;
+    }
+    try { d = await api('GET', '/api/v2/mistakes/loop/result?round=' + encodeURIComponent(no)); } catch (e) { return fail(root, e); }
     const h = d.result; const ok = h.items.filter(x => x.ok); const bad = h.items.filter(x => !x.ok);
     const more = d.active > 0;
     const item = x => `<div class="mk-row${x.ok ? ' done' : ''}">
       <span class="ml-mark ${x.ok ? 'ok' : 'bad'}" aria-hidden="true">${x.ok ? '✓' : '✗'}</span>
       <div class="mk-main"><p class="mk-stem">${esc(x.stem)}</p>
-        <span class="mk-meta">${esc(qLabel(x))}・你選 ${esc(x.pick || '—')}・官方答案 ${esc((x.answer || []).join('、'))}${x.ok ? '・已從錯題本消除' : `・升到第 ${x.level_after} 級`}</span></div></div>`;
+        <span class="mk-meta">${esc(qLabel(x))}${x.ok ? '・已從錯題本消除' : `・升到第 ${x.level_after} 級`}</span>
+        <span class="mk-meta">你選 ${esc(x.pick || '—')}${x.pick && x.options && x.options[x.pick] ? `「${esc(String(x.options[x.pick]).slice(0, 40))}」` : ''}・官方答案 ${esc((x.answer || []).join('、'))}${(x.answer || []).length === 1 && x.options && x.options[x.answer[0]] ? `「${esc(String(x.options[x.answer[0]]).slice(0, 40))}」` : ''}</span></div></div>`;
     root.innerHTML = `<div class="v2-wrap narrow">
       <section class="g-card o-card v2x-hero" style="min-height:0"><span class="v2x-chip">第 ${h.no} 輪模擬考結果</span>
         <h2>${h.ok} / ${h.n} 題答對</h2>

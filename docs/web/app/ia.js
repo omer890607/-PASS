@@ -125,7 +125,7 @@
           ${gauge}
           <div>
             <h2>預估通過機率</h2>
-            <p>${passP === null ? '作答紀錄不足，先完成一些真題後這裡會開始估算。' : `依目前各科作答表現做 ${pp.simulations ? pp.simulations.toLocaleString() : ''} 次模擬估算；95% 區間 ${pct(ci && ci.low)}–${pct(ci && ci.high)}。`}
+            <p>${passP === null ? '作答紀錄不足，先完成一些真題後這裡會開始估算。' : `依各科作答表現（每題只算最近一次，共 ${pp.sample ? pp.sample.unique_questions : ''} 題）做 ${pp.simulations ? pp.simulations.toLocaleString() : ''} 次模擬估算；95% 區間 ${pct(ci && ci.low)}–${pct(ci && ci.high)}。`}
             ${bind ? `<br>目前最可能卡關的地方：<b>${esc(({ mean: '四科平均未達 60', english: '英語未達 50', zero: '有科目 0 分' })[bind] || SUBJ[bind] || bind)}</b>` : ''}</p>
             ${dash && dash.queue ? `<p style="margin-top:6px">距離 ${esc(dash.queue.exam_date)} 考試還有 <b>${dash.queue.days_left}</b> 天</p>` : ''}
           </div>

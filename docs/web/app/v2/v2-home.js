@@ -38,12 +38,13 @@
       const cls = w.today ? 'today' : '';
       return `<div class="${cls}">${'日一二三四五六'[dt.getDay()]}<b class="num">${dt.getDate()}</b><small class="wk-n">${w.today ? `${w.done}/${w.sections}` : w.sections} 節</small>${w.mock ? `<small class="wk-m" title="${esc(w.mock_label || '模擬')}">模擬${w.mock_sub ? '<br>' + esc(w.mock_sub) : ''}</small>` : ''}</div>`;
     }).join('');
-    const todo = d.steps.filter(x => x.kind !== 'info').map(x => `<li class="${x.done ? 'ok' : ''}"><span class="ck" aria-hidden="true">${x.done ? I.check.replace('<svg', '<svg width="14" height="14"') : ''}</span><span>${esc(x.title.replace(/^新的一節：.*/, '讀講義 ' + plan.recommended + ' 節').replace(/^想多讀？.*/, '加讀（選擇性）'))}${x.count ? `・${x.count} 題` : ''}</span></li>`).join('');
-    const left = Math.max(0, plan.min - plan.done_today);
+    const goal = plan.short_of_time ? (d.stats.sections_per_day || plan.recommended) : plan.recommended;
+    const left = Math.max(0, goal - plan.done_today);
     const reminder = plan.unlimited ? '考前 30 天：不設上限，以複習和模擬為主，新講義能讀多少算多少。'
-      : left > 0 ? `提醒：今天還差 ${left} 節才達到最低 ${plan.min} 節。`
-      : plan.done_today < plan.recommended ? `已達最低目標；依剩下天數，建議讀到 ${plan.recommended} 節。`
-      : plan.done_today < plan.max ? `今天的建議已完成；想多讀可以繼續，一天最多 ${plan.max} 節。` : `今天已達上限 ${plan.max} 節，休息一下，睡眠也是記憶的一部分。`;
+      : left > 0 ? `今天的目標 ${goal} 節，還差 ${left} 節。`
+      : plan.short_of_time && plan.done_today < plan.recommended ? `今天的目標達成了。要在考前全部讀完，每天得讀 ${plan.recommended} 節；有空再按「加讀」。`
+      : plan.done_today < plan.max ? `今天的目標達成了。想多讀可以按「加讀」，一天最多 ${plan.max} 節。` : `今天已達上限 ${plan.max} 節，休息一下，睡眠也是記憶的一部分。`;
+    const todo = d.steps.filter(x => x.kind !== 'info').map(x => `<li class="${x.done ? 'ok' : ''}"><span class="ck" aria-hidden="true">${x.done ? I.check.replace('<svg', '<svg width="14" height="14"') : ''}</span><span>${esc(x.title.replace(/^新的一節：.*/, '讀講義 ' + goal + ' 節').replace(/^想多讀？.*/, '加讀（選擇性）'))}${x.count ? `・${x.count} 題` : ''}</span></li>`).join('');
 
     root.innerHTML = `
     <div class="v2-wrap">
@@ -51,6 +52,7 @@
         <div><p class="v2-sub">${esc(fmtDate())}</p><h1 class="v2-h1">${greet()}，今天走這條路就好</h1></div>
         <span class="v2-pill">${I.flame.replace('<svg', '<svg width="18" height="18"')}連續 <b class="num">${s.streak}</b> 天</span>
       </div>
+      ${d.notice ? `<section class="g-card tight notice ${esc(d.notice.level || 'info')}" role="note" aria-label="${esc(d.notice.title)}"><b>${esc(d.notice.title)}</b><span>${esc(d.notice.text)}${d.notice.source && d.notice.source.url ? ` <a href="${esc(d.notice.source.url)}" target="_blank" rel="noopener">${esc(d.notice.source.label || '公告')}</a>` : ''}</span></section>` : ''}
       ${V2.mustReadCard ? V2.mustReadCard(mr) : ''}
       <div class="v2-grid">
         <div class="ticket-wrap"><section class="ticket" aria-labelledby="heroT" data-vt-dst>
@@ -58,8 +60,8 @@
             <div class="tk-top"><span class="tk-kicker">今日學習路徑・約 ${d.minutes} 分鐘</span>${allDone ? '' : `<span class="tk-kicker">第 ${Math.min(req.length, d.progress.done + 1)} / ${req.length} 步</span>`}</div>
             <h2 id="heroT">${allDone ? '今天的建議都完成了' : esc(d.next ? d.next.title : '今天沒有排定的步驟')}</h2>
             <p class="tk-plan">${plan.short_of_time
-              ? `你每天大約有 ${plan.daily_minutes} 分鐘，今天排 <b>${d.stats.sections_per_day}</b> 節講義（一節約 ${plan.minutes_per_section} 分鐘）。要在考前讀完全部，每天需要 ${plan.recommended} 節；有空時按「加讀」多讀幾節。`
-              : `依剩下 ${d.days_left} 天配重，今天建議讀 <b>${plan.recommended}</b> 節講義，每節約 ${plan.minutes_per_section || 20} 分鐘${plan.unlimited ? '；考前 30 天不設上限' : `；每天最少 ${plan.min} 節、最多 ${plan.max} 節`}。`}</p>
+              ? `今天的目標 <b>${d.stats.sections_per_day}</b> 節講義（每節約 ${plan.minutes_per_section} 分鐘，照你每天 ${plan.daily_minutes} 分鐘排）。要在考前全部讀完，每天得讀 ${plan.recommended} 節，有空就按「加讀」補上。`
+              : `今天的目標 <b>${plan.recommended}</b> 節講義（每節約 ${plan.minutes_per_section || 20} 分鐘，依剩下 ${d.days_left} 天平均排）${plan.unlimited ? '；考前 30 天不設上限，能讀多少算多少' : ''}。`}</p>
             <ol class="steps">${stepsHtml || '<li class="now"><span class="v2x-n">1</span><span class="tt"><b>今天沒有排定的步驟</b><span>可以休息，或從附錄自由練習</span></span></li>'}</ol>
             <div class="hero-actions">
               ${d.next ? `<button type="button" class="v2-btn go" id="goNext">${d.next.optional ? '再學一節' : '繼續'}</button>` : `<span class="hero-done">明天系統會再幫你排好。好好休息，睡眠也是記憶的一部分。</span>`}

@@ -12080,8 +12080,19 @@
         }
         return { pass, meanFail, engFail, zeroFail, latent, perSub, N: SIMULATIONS };
       }
+      function latestPerQuestion(rows) {
+        const last = /* @__PURE__ */ new Map();
+        for (const r of rows) {
+          const k = r.qid || r.id;
+          if (!k) continue;
+          const p2 = last.get(k);
+          if (!p2 || String(r.t || "") >= String(p2.t || "")) last.set(k, r);
+        }
+        return Array.from(last.values());
+      }
       function passProbability({ analysis, scoring }) {
-        const rows = officialRows(analysis);
+        const allRows = officialRows(analysis);
+        const rows = latestPerQuestion(allRows);
         const totalAttempts = rows.length;
         if (totalAttempts === 0) {
           return {
@@ -12170,7 +12181,9 @@
           simulations: base.N,
           seed: PRNG_SEED,
           estimated: true,
+          sample: { attempts_total: allRows.length, unique_questions: rows.length, rule: "latest_attempt_per_question" },
           assumptions: [
+            "每一題只算最近一次正式作答（重複作答不灌水；先錯後對以現在為準）。",
             "練習正確率假設可代表考試當下程度，未計時間壓力、心態與疲勞帶來的差異。",
             `各科 latent 正確率以 Beta(${PRIOR_ALPHA},${PRIOR_BETA}) 均勻先驗搭配作答證據更新，小樣本會被先驗收縮。`,
             "每次模擬先抽 Beta 後設（參數不確定性），再抽 Binomial 配題（抽樣噪音），雙層不確定性皆納入。",
@@ -12253,7 +12266,7 @@
           active: d.id === currentPhaseId,
           queue_profile: d.queue_profile
         }));
-        const configs = buildSubjectConfigs(rows, scoring).map((c) => ({
+        const configs = buildSubjectConfigs(latestPerQuestion(rows), scoring).map((c) => ({
           ...c,
           baseWeight: finiteNumber(scoring.subjects?.[c.id]?.weight) ?? 0
         }));
@@ -14230,6 +14243,9 @@
   var require_path = __commonJS({
     "../../../../../AppData/Local/kaobiguo-web/src/server/path.js"(exports, module) {
       init_inject();
+      var __dirname = "/kbg/server";
+      var fs = require_fs();
+      var path = require_path_browserify();
       var TIER_ORDER = { must_win: 0, should_win: 1, can_skip: 2 };
       var TIER_LABEL = { must_win: "高頻重點", should_win: "常考", can_skip: "冷考" };
       function todayISO() {
@@ -14245,6 +14261,38 @@
         const d = /* @__PURE__ */ new Date(iso + "T12:00:00");
         d.setDate(d.getDate() + n);
         return dayOf(d) || iso;
+      }
+      var examInfoCache;
+      function examInfo() {
+        if (examInfoCache !== void 0) return examInfoCache;
+        try {
+          examInfoCache = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "config", "exam_info.json"), "utf8"));
+        } catch (e) {
+          examInfoCache = null;
+        }
+        return examInfoCache;
+      }
+      function examNotice(today) {
+        const info = examInfo();
+        const r = info && info.registration;
+        if (!r || !r.start || !r.end) return null;
+        const dd = (a, b) => Math.round((/* @__PURE__ */ new Date(b + "T12:00:00") - /* @__PURE__ */ new Date(a + "T12:00:00")) / 864e5);
+        const toStart = dd(today, r.start), toEnd = dd(today, r.end);
+        const fmt = (iso) => {
+          const [y, m, d] = iso.split("-").map(Number);
+          return `${m}/${d}`;
+        };
+        const src = info.source || null;
+        if (toStart > 14 || toEnd < -3) {
+          const a = info.admission_ticket;
+          if (!a || !a.start || !a.end) return null;
+          const toA = dd(today, a.start), toAEnd = dd(today, a.end);
+          if (toA <= 0 && toAEnd >= 0) return { kind: "admission", level: "warn", title: "入場通知書開放下載", text: `${fmt(a.start)}–${fmt(a.end)} 可下載入場通知書，請先印好或存在手機。`, source: src, days: toAEnd };
+          return null;
+        }
+        if (toStart > 0) return { kind: "registration", level: "info", title: `報名 ${fmt(r.start)} 開始`, text: `${info.exam_name || "考試"}預計 ${fmt(r.start)}–${fmt(r.end)} 受理報名，還有 ${toStart} 天開放。`, source: src, days: toStart };
+        if (toEnd >= 0) return { kind: "registration", level: toEnd <= 2 ? "urgent" : "warn", title: toEnd === 0 ? "今天是報名最後一天" : `報名還有 ${toEnd} 天截止`, text: `${info.exam_name || "考試"}報名期間 ${fmt(r.start)}–${fmt(r.end)}，請確認已經完成報名與繳費。`, source: src, days: toEnd };
+        return { kind: "registration", level: "info", title: "報名已於 " + fmt(r.end) + " 截止", text: "如果已經報名，記得留意考選部寄發的入場證與試區公告。", source: src, days: toEnd };
       }
       function register(ctx) {
         const {
@@ -14966,6 +15014,7 @@
             date: today,
             exam_date: q.exam_date,
             days_left: q.days_left,
+            notice: examNotice(today),
             cram_mode: q.cram_mode,
             minutes,
             steps,
@@ -15003,7 +15052,7 @@
                 const d = addDays(today, i);
                 const sub = mockPlan[d] || null;
                 const isMock = mockMode === "split" ? !!sub : d === today ? !wm.done && isMonday : (/* @__PURE__ */ new Date(d + "T12:00:00")).getDay() === 1;
-                out.push({ date: d, today: i === 0, sections: i === 0 ? Math.max(dayPlan(q.days_left).recommended, doneTodayIds.length) : dayPlan(q.days_left - i).recommended, done: doneBy[d] || 0, mock: isMock, mock_label: isMock ? sub ? "模擬・" + MOCK_NAME[sub] : "模擬" : "", mock_sub: isMock && sub ? MOCK_SHORT[sub] : "" });
+                out.push({ date: d, today: i === 0, sections: i === 0 ? Math.max(sectionsPerDay(q.days_left), doneTodayIds.length) : dayPlan(q.days_left - i).recommended, done: doneBy[d] || 0, mock: isMock, mock_label: isMock ? sub ? "模擬・" + MOCK_NAME[sub] : "模擬" : "", mock_sub: isMock && sub ? MOCK_SHORT[sub] : "" });
               }
               return out;
             })()
@@ -15453,20 +15502,59 @@
           L.cur = { no: L.round_no, ids, started_at: (/* @__PURE__ */ new Date()).toISOString(), read_at: null, answers: {}, finished_at: null };
           return true;
         }
+        const localDay = (d) => {
+          const x = d ? new Date(d) : /* @__PURE__ */ new Date();
+          return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+        };
+        const nextDay = (d) => {
+          const x = new Date(d);
+          x.setDate(x.getDate() + 1);
+          return localDay(x);
+        };
+        const mockReady = (c) => !!(c && c.read_at && (c.mock_forced || localDay() > localDay(c.read_at)));
+        function seeded(str) {
+          let h = 2166136261;
+          for (const ch of String(str)) {
+            h ^= ch.charCodeAt(0);
+            h = Math.imul(h, 16777619) >>> 0;
+          }
+          return () => {
+            h = Math.imul(h, 1664525) + 1013904223 >>> 0;
+            return h / 4294967296;
+          };
+        }
+        function shuffled(arr, seed) {
+          const r = seeded(seed);
+          const a = arr.slice();
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(r() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        }
+        function optionOrder(q, seed) {
+          const keys = ["A", "B", "C", "D", "E"].filter((k) => q.options && q.options[k] !== void 0);
+          const txt = keys.map((k) => String(q.options[k]));
+          const keep = txt.some((t) => /以上|皆|全部|都不|都是/.test(t)) || txt.every((t) => /^[甲乙丙丁戊己庚、，,\s]+$/.test(t)) || txt.every((t) => /^[\d.,，．\s%元年月日天次人~～-]+$/.test(t));
+          return keep ? keys : shuffled(keys, seed);
+        }
         function roundView(L) {
           const c = L.cur;
           if (!c) return null;
           const ans = c.answers || {};
           const answered = c.ids.filter((id) => ans[id]).length;
+          const phase = c.finished_at ? "done" : !c.read_at ? "handout" : mockReady(c) ? "mock" : "wait";
           return {
             no: c.no,
             total: c.ids.length,
             answered,
             ok: c.ids.filter((id) => ans[id] && ans[id].ok).length,
-            phase: c.finished_at ? "done" : c.read_at ? "mock" : "handout",
+            phase,
             started_at: c.started_at,
             read_at: c.read_at,
-            finished_at: c.finished_at
+            finished_at: c.finished_at,
+            mock_ready_on: c.read_at && !c.finished_at ? nextDay(c.read_at) : null,
+            mock_forced: !!c.mock_forced
           };
         }
         function loopItemRow(L, id) {
@@ -15575,18 +15663,51 @@
           const b = JSON.parse(await readBody(req) || "{}");
           const L = loopFresh();
           if (!L.cur || L.cur.finished_at || Number(b.round) !== L.cur.no) return sendJson(res, 409, { error: "這一輪已經結束或還沒開始，請重新整理" });
-          if (!L.cur.read_at) L.cur.read_at = (/* @__PURE__ */ new Date()).toISOString();
+          if (!L.cur.read_at) {
+            L.cur.read_at = (/* @__PURE__ */ new Date()).toISOString();
+            L.cur.mock_order = shuffled(L.cur.ids, "round-" + L.cur.no + "-" + L.cur.read_at);
+          }
           store.save();
+          sendJson(res, 200, loopSummary(L));
+        });
+        post("/api/v2/mistakes/loop/mock/open", async (req, res) => {
+          if (!guard(res)) return;
+          const b = JSON.parse(await readBody(req) || "{}");
+          const L = loopFresh();
+          const c = L.cur;
+          if (!c || c.finished_at || Number(b.round) !== c.no) return sendJson(res, 409, { error: "這一輪已經結束或還沒開始，請重新整理" });
+          if (!c.read_at) return sendJson(res, 409, { error: "先讀完這一輪的講義再考" });
+          if (!mockReady(c)) {
+            if (b.force) {
+              c.mock_forced = true;
+              c.mock_forced_at = (/* @__PURE__ */ new Date()).toISOString();
+              store.save();
+            } else return sendJson(res, 409, Object.assign(loopSummary(L), { error: `模擬考 ${nextDay(c.read_at)} 才開` }));
+          }
           sendJson(res, 200, loopSummary(L));
         });
         get("/api/v2/mistakes/loop/mock", async (req, res) => {
           const L = loopFresh();
           const c = L.cur;
           if (!c || c.finished_at || !c.read_at) return sendJson(res, 409, Object.assign(loopSummary(L), { error: "先讀完這一輪的講義再考" }));
-          const items = c.ids.map((id) => {
+          if (!mockReady(c)) return sendJson(res, 409, Object.assign(loopSummary(L), { error: `模擬考 ${nextDay(c.read_at)} 才開（不是靠剛讀完的短期記憶）` }));
+          const order = c.mock_order && c.mock_order.length === c.ids.length ? c.mock_order : c.ids;
+          const items = order.map((id) => {
             const q = getQ(id);
             if (!q) return null;
-            return { id, subject: q.subject, subject_name: q.subject_name || null, year: q.year, no: q.no, past: !!q.past_exam, stem: q.stem, options: q.options || {}, passage: q.passage || null, answered: !!(c.answers || {})[id] };
+            return {
+              id,
+              subject: q.subject,
+              subject_name: q.subject_name || null,
+              year: q.year,
+              no: q.no,
+              past: !!q.past_exam,
+              stem: q.stem,
+              options: q.options || {},
+              passage: q.passage || null,
+              order: optionOrder(q, "opt-" + c.no + "-" + id),
+              answered: !!(c.answers || {})[id]
+            };
           }).filter(Boolean);
           sendJson(res, 200, Object.assign(loopSummary(L), { items }));
         });
@@ -15597,6 +15718,7 @@
           const c = L.cur;
           if (!c || c.finished_at || Number(b.round) !== c.no) return sendJson(res, 409, { error: "這一輪已經結束或還沒開始，請重新整理" });
           if (!c.read_at) return sendJson(res, 409, { error: "先讀完這一輪的講義再考" });
+          if (!mockReady(c)) return sendJson(res, 409, { error: `模擬考 ${nextDay(c.read_at)} 才開` });
           const id = String(b.questionId || "");
           if (!c.ids.includes(id)) return sendJson(res, 400, { error: "這一輪沒有這一題" });
           if (c.answers[id]) return sendJson(res, 409, { error: "這一題這一輪已經作答過" });
