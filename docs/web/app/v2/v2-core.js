@@ -312,5 +312,5 @@
     }).join('')}${extraLabel ? `<li class="extra">${esc(extraLabel)}</li>` : ''}</ol>`;
   }
 
-  Object.assign(V2, { TTS, sayBtn, I, refreshAI, aiOn, WB, wbLoad, passageHtml, enTok, wireTokens, translateBtn, wireTranslate, reducedMotion, quiet, vtSwap, SUBJ, spark, ring, greet, fmtDate, loopBar, MASTER_N, view: () => currentView });
+  Object.assign(V2, { TTS, sayBtn, SAY_ICON, I, refreshAI, aiOn, WB, wbLoad, passageHtml, enTok, wireTokens, translateBtn, wireTranslate, reducedMotion, quiet, vtSwap, SUBJ, spark, ring, greet, fmtDate, loopBar, MASTER_N, view: () => currentView });
 })();

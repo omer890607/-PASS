@@ -31,7 +31,8 @@
     const soon = Object.keys(ALL).filter(k => !have.has(k)).map(k => ALL[k]).join('、');
     return `<section class="g-card mr-card" aria-labelledby="mrT">
       <div class="mr-head"><span class="v2-label">開始前必讀</span><h2 id="mrT" class="v2-h2">先把近五年反覆考的重點讀熟</h2>
-        <p class="v2-sub">讀熟可以先打底；分數還是要靠後面的練習和模擬考。</p></div>
+        <p class="v2-sub">讀熟可以先打底；分數還是要靠後面的練習和模擬考。</p>
+        ${mr.subjects.some(s => s.audio) ? `<span class="mr-nr-hint">${V2.SAY_ICON ? V2.SAY_ICON.replace('<svg', '<svg width="16" height="16"') : ''}每一科最上面有口播，開車、通勤也能用聽的。</span>` : ''}</div>
       <div class="mr-subs">${subs}${soon ? `<span class="mr-soon">${soon}陸續加入</span>` : ''}</div>
     </section>`;
   }
@@ -42,6 +43,7 @@
   /* ---------- 閱讀頁 ---------- */
   async function renderMustRead(root, param) {
     const sid = (param && typeof param === 'object' ? param.id : param) || 'law';
+    const toNr = !!(param && typeof param === 'object' && param.nr); // 12-09 從講義庫「口播」進來：捲到口播
     root.innerHTML = `<div class="v2-skel narrow" role="status" aria-label="載入中"><i></i><i></i><i></i></div>`;
     let d;
     try { d = await api('GET', '/api/must-read/' + encodeURIComponent(sid)); } catch (e) { root.innerHTML = `<div class="v2-wrap"><div class="g-card">載入失敗：${esc(e.message)}</div></div>`; return; }
@@ -88,7 +90,7 @@
       <p class="disclaim">${esc(d.note || '')} ${s.hero ? '字詞與中文取自各題考點速懂（已對過官方答案）；「約幾成」是用字形比對的概估。' : '統計方式：111–115 年逐題對照這份必讀，能直接選出官方答案的才算；規定已修正的舊題不算。'}</p>
     </div>`;
     root.querySelector('#mrBack').onclick = () => T.goto('dashboard');
-    renderNarration(root.querySelector('#nrCard'), s.id);
+    renderNarration(root.querySelector('#nrCard'), s.id).then(() => { const nb = root.querySelector('#nrCard'); if (toNr && nb && !nb.hidden) nb.scrollIntoView({ behavior: V2.reducedMotion && V2.reducedMotion() ? 'auto' : 'smooth', block: 'start' }); });
     root.querySelectorAll('.mr-nav a').forEach(a => { a.onclick = e => { e.preventDefault(); const t = root.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: V2.reducedMotion && V2.reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }; });
     root.querySelectorAll('[data-mark]').forEach(b => { b.onclick = async () => {
       const on = b.getAttribute('aria-pressed') !== 'true';

@@ -31,7 +31,13 @@
     if (libMode === 'topics' && V2.renderTopicList) return V2.renderTopicList(root, () => { libMode = 'book'; vtSwap(() => renderLibrary(root)); });
     root.innerHTML = `<div class="v2-skel" role="status" aria-label="載入中"><i></i><i></i><i></i></div>`;
     let d;
-    try { d = await api('GET', '/api/path/chapters'); } catch (e) { root.innerHTML = `<div class="v2-wrap"><div class="g-card">載入失敗：${esc(e.message)}</div></div>`; return; }
+    let nr = null;
+    try { [d, nr] = await Promise.all([api('GET', '/api/path/chapters'), api('GET', '/api/narration').catch(() => null)]); } catch (e) { root.innerHTML = `<div class="v2-wrap"><div class="g-card">載入失敗：${esc(e.message)}</div></div>`; return; }
+    // 12-09 口播入口（omer 在手機講義庫找不到口播）：各科集數，點了到該科「開始前必讀」的口播
+    const nrBy = {}; ((nr && nr.episodes) || []).forEach(e => { nrBy[e.subject] = nrBy[e.subject] || { n: 0, sec: 0 }; nrBy[e.subject].n++; nrBy[e.subject].sec += e.sec || 0; });
+    const nrSubs = BOOK.filter(([g]) => nrBy[g] && (libSubj === 'all' || libSubj === g));
+    const nrCard = nrSubs.length ? `<section class="g-card lb-nr" aria-labelledby="lbNrT"><div><span class="v2-label">口播・開車、通勤也能聽</span><h2 id="lbNrT" class="v2-h2">用聽的把各科重點記住</h2><p class="v2-sub">兩位主持人一問一答，內容和「開始前必讀」一致，一集聽完自動接下一集。</p></div>
+      <div class="lb-nr-subs">${nrSubs.map(([g, name]) => `<button type="button" class="lb-nr-sub" data-nr-subj="${g}" aria-label="聽${esc(name)}口播，${nrBy[g].n} 集"><b>${esc(name.replace('領隊執業', '').replace('外國語（英語）', '英語'))}</b><small>${nrBy[g].n} 集・約 ${Math.max(1, Math.round(nrBy[g].sec / 60))} 分鐘</small></button>`).join('')}</div></section>` : '';
     const order = {}; d.items.forEach((k, i) => { order[k.id] = i + 1; });
     const full = d.items.filter(k => k.sections && k.sections_done === k.sections).length;
     const tabs = [['all', '全部']].concat(BOOK.map(([k, l]) => [k, l.replace('領隊執業', '').replace('外國語（英語）', '英語').replace('111–112 年', '').replace('概要', '')]));
@@ -56,8 +62,10 @@
         <div class="pp-tally"><div><b>${full}<small>/${d.items.length}</small></b><span>枚集滿</span></div><div><b>${d.sections_done || 0}<small>/${d.sections_total || 0}</small></b><span>片拼上</span></div></div></div>
       <div class="seg" role="group" aria-label="講義庫檢視" style="align-self:flex-start"><button type="button" data-lm="book" aria-pressed="true" class="on">集章冊</button><button type="button" data-lm="topics" aria-pressed="false">高頻專題</button></div>
       <div class="seg" role="group" aria-label="科目" style="align-self:flex-start">${tabs.map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${libSubj === k}" class="${libSubj === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${nrCard}
       ${groups}
     </div>`;
+    root.querySelectorAll('[data-nr-subj]').forEach(b => { b.onclick = () => T.goto('v2-mustread', { id: b.dataset.nrSubj, nr: true }); });
     root.querySelectorAll('.seg button[data-s]').forEach(b => { b.onclick = () => { libSubj = b.dataset.s; vtSwap(() => renderLibrary(root)); }; });
     root.querySelectorAll('[data-lm]').forEach(b => { b.onclick = () => { if (b.dataset.lm === 'topics') { libMode = 'topics'; vtSwap(() => renderLibrary(root)); } }; });
     root.querySelectorAll('.stile').forEach(b => { b.onclick = () => openStampDrawer(d.items.find(k => k.id === b.dataset.kp), order, b); });

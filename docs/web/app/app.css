@@ -2918,8 +2918,9 @@ html[data-dark] .notice.urgent { background: rgba(179, 38, 30, .18); }
   body.v2 .view .v2-wrap:has(> .v2-grid .ticket) { display: flex; flex-direction: column; gap: 14px; }
   body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > * { order: 3; margin-bottom: 0; }
   body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > .v2-head { order: 0; }
-  body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > .notice { order: 1; }
-  body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > .v2-grid { order: 2; }
+  body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > .mr-card, body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > .mr-done { order: 1; } /* 12-09 omer：手機上開始前必讀（含口播）放最上面 */
+  body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > .notice { order: 2; }
+  body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > .v2-grid { order: 3; }
   body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > .disclaim { order: 9; }
   .tk-main { padding: 18px 18px 20px; gap: 12px; }
   .tk-main > .tk-top { order: 0; } .tk-main > h2 { order: 1; } .tk-main > .hero-actions { order: 2; margin-top: 0; } .tk-main > .tk-plan { order: 3; } .tk-main > .steps { order: 4; }
@@ -2932,3 +2933,11 @@ html[data-dark] .notice.urgent { background: rgba(179, 38, 30, .18); }
   .v2-head { align-items: center; }
   body.v2 .view .v2-wrap:has(> .v2-grid .ticket) > .v2-head .v2-sub { white-space: nowrap; }
 }
+
+/* 12-09 講義庫的口播入口 */
+.lb-nr { display: flex; flex-direction: column; gap: 10px; }
+.lb-nr-subs { display: flex; flex-wrap: wrap; gap: 8px; }
+.lb-nr-sub { display: flex; flex-direction: column; gap: 2px; min-height: 56px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; flex: 1 1 150px; }
+.lb-nr-sub b { font-size: 15px; } .lb-nr-sub small { color: var(--muted); font-size: 12px; }
+.lb-nr-sub:focus-visible { outline: 3px solid var(--o); outline-offset: 2px; }
+.mr-nr-hint { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
