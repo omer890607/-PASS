@@ -1,4 +1,4 @@
-/* 考必過網頁版 202612091021-e11ea7 */
+/* 考必過網頁版 202612091039-0a132a */
 self.__kbgMakeTrack = function () {
 var __kbgTrackMod = (() => {
   var __create = Object.create;
@@ -2303,9 +2303,9 @@ var __kbgTrackMod = (() => {
     }
   });
 
-  // ../src/server/track.js
+  // ../../../../../AppData/Local/kaobiguo-web/src/server/track.js
   var require_track = __commonJS({
-    "../src/server/track.js"(exports, module) {
+    "../../../../../AppData/Local/kaobiguo-web/src/server/track.js"(exports, module) {
       init_inject();
       var __dirname = "/kbg/server";
       var fs = require_sw_fs();
@@ -2596,7 +2596,7 @@ return __kbgTrackMod;
   // src/sw.js
   init_define_KBG_PRECACHE();
   var idb = require_idb();
-  var BUILD = "202612091021-e11ea7";
+  var BUILD = "202612091039-0a132a";
   var PRECACHE = define_KBG_PRECACHE_default;
   var APP_CACHE = "kbg-app-" + BUILD;
   var AUDIO_CACHE = "kbg-audio";
