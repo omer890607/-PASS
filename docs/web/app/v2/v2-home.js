@@ -1,0 +1,171 @@
+/*
+ * v2-home.js — 領隊考試通 v2 介面：今日學習路徑（首頁）、第一次開啟的引導、下一步怎麼走
+ * 11-26 階段 5：由原本 2,000 行的 v2.js 拆出。各檔共用 window.V2；函式一律在呼叫時才向 V2 取，載入順序見 index.html。
+ * 正式作答一律走既有 POST /api/answer；補救重答走 /api/path/remedial（標記、不計分不排程）。
+ */
+'use strict';
+(function () {
+  const V2 = window.V2 = window.V2 || {};
+  const I = V2.I;
+  const T = V2.T;
+  const api = (...a) => V2.api(...a);
+  const esc = V2.esc;
+  const fmtDate = (...a) => V2.fmtDate(...a);
+  const greet = (...a) => V2.greet(...a);
+  const ring = (...a) => V2.ring(...a);
+  const spark = (...a) => V2.spark(...a);
+
+  /* ================= 今日學習路徑（首頁） ================= */
+  async function renderPath(root) {
+    root.innerHTML = `<div class="v2-skel" role="status" aria-label="載入中"><i></i><i></i><i></i></div>`;
+    let d;
+    let mr = null;
+    try { [d, mr] = await Promise.all([api('GET', '/api/path/today'), api('GET', '/api/must-read').catch(() => null)]); } catch (e) { root.innerHTML = `<div class="v2-wrap"><div class="g-card"><p>載入失敗：${esc(e.message)}</p></div></div>`; return; }
+    const req = d.steps.filter(s => !s.optional);
+    const pct = req.length ? d.progress.done / req.length : 1;
+    const allDone = !d.next || (d.next.optional && req.every(s => s.done));
+    const s = d.stats;
+    const est = s.estimate;
+    const need = Math.max(0, 20 - s.attempted);
+    const nowIdx = d.next ? d.steps.indexOf(d.steps.find(x => x.id === d.next.id)) : -1;
+    const stepsHtml = d.steps.map((st, i) => {
+      const cls = st.done ? 'done' : (i === nowIdx ? 'now' : '');
+      return `<li class="${cls}"><span class="v2x-n">${st.done ? I.check.replace('<svg', '<svg width="16" height="16"') : i + 1}</span><span class="tt"><b>${esc(st.title)}${st.count ? `・${st.count} 題` : ''}</b><span>${esc(st.desc)}</span></span>${st.optional ? '<span class="opt">選擇性</span>' : ''}</li>`;
+    }).join('');
+    const plan = d.plan || { recommended: 3, min: 3, max: 15, done_today: 0 };
+    const week = (d.week || []).map(w => {
+      const dt = new Date(w.date + 'T12:00:00');
+      const cls = w.today ? 'today' : '';
+      return `<div class="${cls}">${'日一二三四五六'[dt.getDay()]}<b class="num">${dt.getDate()}</b><small class="wk-n">${w.today ? `${w.done}/${w.sections}` : w.sections} 節</small>${w.mock ? `<small class="wk-m" title="${esc(w.mock_label || '模擬')}">模擬${w.mock_sub ? '<br>' + esc(w.mock_sub) : ''}</small>` : ''}</div>`;
+    }).join('');
+    const todo = d.steps.filter(x => x.kind !== 'info').map(x => `<li class="${x.done ? 'ok' : ''}"><span class="ck" aria-hidden="true">${x.done ? I.check.replace('<svg', '<svg width="14" height="14"') : ''}</span><span>${esc(x.title.replace(/^新的一節：.*/, '讀講義 ' + plan.recommended + ' 節').replace(/^想多讀？.*/, '加讀（選擇性）'))}${x.count ? `・${x.count} 題` : ''}</span></li>`).join('');
+    const left = Math.max(0, plan.min - plan.done_today);
+    const reminder = plan.unlimited ? '考前 30 天：不設上限，以複習和模擬為主，新講義能讀多少算多少。'
+      : left > 0 ? `提醒：今天還差 ${left} 節才達到最低 ${plan.min} 節。`
+      : plan.done_today < plan.recommended ? `已達最低目標；依剩下天數，建議讀到 ${plan.recommended} 節。`
+      : plan.done_today < plan.max ? `今天的建議已完成；想多讀可以繼續，一天最多 ${plan.max} 節。` : `今天已達上限 ${plan.max} 節，休息一下，睡眠也是記憶的一部分。`;
+
+    root.innerHTML = `
+    <div class="v2-wrap">
+      <div class="v2-head">
+        <div><p class="v2-sub">${esc(fmtDate())}</p><h1 class="v2-h1">${greet()}，今天走這條路就好</h1></div>
+        <span class="v2-pill">${I.flame.replace('<svg', '<svg width="18" height="18"')}連續 <b class="num">${s.streak}</b> 天</span>
+      </div>
+      ${V2.mustReadCard ? V2.mustReadCard(mr) : ''}
+      <div class="v2-grid">
+        <div class="ticket-wrap"><section class="ticket" aria-labelledby="heroT" data-vt-dst>
+          <div class="tk-main">
+            <div class="tk-top"><span class="tk-kicker">今日學習路徑・約 ${d.minutes} 分鐘</span>${allDone ? '' : `<span class="tk-kicker">第 ${Math.min(req.length, d.progress.done + 1)} / ${req.length} 步</span>`}</div>
+            <h2 id="heroT">${allDone ? '今天的建議都完成了' : esc(d.next ? d.next.title : '今天沒有排定的步驟')}</h2>
+            <p class="tk-plan">${plan.short_of_time
+              ? `你每天大約有 ${plan.daily_minutes} 分鐘，今天排 <b>${d.stats.sections_per_day}</b> 節講義（一節約 ${plan.minutes_per_section} 分鐘）。要在考前讀完全部，每天需要 ${plan.recommended} 節；有空時按「加讀」多讀幾節。`
+              : `依剩下 ${d.days_left} 天配重，今天建議讀 <b>${plan.recommended}</b> 節講義，每節約 ${plan.minutes_per_section || 20} 分鐘${plan.unlimited ? '；考前 30 天不設上限' : `；每天最少 ${plan.min} 節、最多 ${plan.max} 節`}。`}</p>
+            <ol class="steps">${stepsHtml || '<li class="now"><span class="v2x-n">1</span><span class="tt"><b>今天沒有排定的步驟</b><span>可以休息，或從附錄自由練習</span></span></li>'}</ol>
+            <div class="hero-actions">
+              ${d.next ? `<button type="button" class="v2-btn go" id="goNext">${d.next.optional ? '再學一節' : '繼續'}</button>` : `<span class="hero-done">明天系統會再幫你排好。好好休息，睡眠也是記憶的一部分。</span>`}
+            </div>
+          </div>
+          <div class="tk-stub" aria-label="今日進度">
+            <span class="tk-date">${esc(fmtDate())}</span>
+            ${ring(pct, '今日完成')}
+            <div class="tk-days"><b>${d.days_left}</b><span>天後考試</span></div>
+          </div>
+        </section></div>
+        <section class="g-card cal" aria-label="行事曆：今天要做什麼">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="v2-label">行事曆</span><span class="v2-sub">距離考試 <b class="num" style="color:var(--ink);font-size:18px">${d.days_left}</b> 天</span></div>
+          <div class="week">${week}</div>
+          <div><div class="v2-label" style="margin-bottom:6px">今天要做</div><ul class="todo-list">${todo || '<li class="ok"><span class="ck"></span><span>今天沒有排定的事</span></li>'}</ul></div>
+          <div class="remind" role="note">${esc(reminder)}</div>
+        </section>
+      </div>
+      <section class="g-card strip" aria-label="數字摘要">
+        <button type="button" class="v2x-cell" data-to="v2-progress"><span class="k">四科預估平均<i>${est ? '官方線 60' : ''}</i></span><span class="v num">${est && est.mean !== null ? est.mean : '—'}${est && est.mean !== null ? '<small>分</small>' : ''}</span><span class="s">${est && est.pass_probability !== null ? `通過預估 ${Math.round(est.pass_probability * 100)}%` : (est ? `四科都考過模擬才算（還差 ${est.missing.length} 科）` : '考完一次模擬考就開始估算')}</span></button>
+        <button type="button" class="v2x-cell" data-to="v2-progress"><span class="k">英語預估<i>${est ? '門檻 50' : ''}</i></span><span class="v num">${est && est.english !== null ? est.english : '—'}${est && est.english !== null ? '<small>分</small>' : ''}</span>${spark(s.last7.map(x => x.n ? x.ok / x.n : 0))}</button>
+        <button type="button" class="v2x-cell" data-to="mistakes"><span class="k">今天到期的複習</span><span class="v num">${s.due_review}<small>題</small></span><span class="s">錯題本還有 ${s.wrong_pool} 題</span></button>
+        <button type="button" class="v2x-cell" data-to="v2-library"><span class="k">入境章</span><span class="v num">${s.chapters_done}<small>/ ${s.chapters_total} 片</small></span><div class="v2x-bar"><i style="--p:${(Math.round(s.chapters_done / Math.max(1, s.chapters_total) * 100)) / 100}"></i></div></button>
+      </section>
+      <p class="disclaim">預估分數依你的作答推估，僅供參考，不代表保證。本程式為非官方出版品，與交通部觀光署無隸屬關係。</p>
+    </div>`;
+    const go = root.querySelector('#goNext');
+    if (go) go.onclick = () => launchStep(d.next);
+    root.querySelectorAll('[data-to]').forEach(c => { c.onclick = () => T.goto(c.dataset.to); });
+    if (V2.wireMustReadCard) V2.wireMustReadCard(root);
+    if (d.settings && !d.settings.onboarded && !document.querySelector('#onboard')) openOnboarding(d, () => renderPath(root));
+  }
+
+  /* ---------- 11-26 第一次開啟的 3 步引導：考試日期 → 每天可讀多久 → 怎麼用（用詞說明） ---------- */
+  function openOnboarding(d, onDone) {
+    const ex = new Date(String(d.exam_date || '') + 'T12:00:00');
+    const exTxt = isNaN(ex) ? '' : `${ex.getFullYear()} 年 ${ex.getMonth() + 1} 月 ${ex.getDate()} 日（星期${'日一二三四五六'[ex.getDay()]}）`;
+    const plan = d.plan || {};
+    const per = plan.minutes_per_section || 20;
+    const need = plan.recommended || 3;
+    const OPTS = [30, 45, 60, 90, 120, 180];
+    let mins = (d.settings && d.settings.daily_minutes) || 60;
+    let step = 0;
+    const host = document.createElement('div');
+    host.id = 'onboard';
+    host.innerHTML = '<div class="drawer-bg"></div><div class="kg-dlg ob-dlg" role="dialog" aria-modal="true" aria-labelledby="obT"><div class="kg-body"></div></div>';
+    document.body.appendChild(host);
+    const body = host.querySelector('.kg-body');
+    const finish = async (save) => {
+      try { await api('POST', '/api/path/settings', save ? { daily_minutes: mins, onboarded: true } : { onboarded: true }); } catch (e) { /* 示範模式 */ }
+      host.remove();
+      if (onDone) onDone();
+    };
+    const fit = () => Math.max(1, Math.floor(mins / per));
+    const render = () => {
+      const bar = `<div class="kg-prog" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k < step ? 'done' : k === step ? 'now' : ''}"></i>`).join('')}</div>`;
+      const top = `<div class="kg-top"><span class="kg-step">歡迎使用・${step + 1}／3</span><button type="button" class="v2-btn small ghost" id="obSkip">之後再說</button></div>`;
+      if (step === 0) {
+        // 外語考科：英語／日語（字面用 \u 跳脫，介面換語言時才不會被一起換掉）
+        const LANG = [['english', '\u82f1\u8a9e'], ['japanese', '\u65e5\u8a9e']];
+        const curT = window.TLE_TRACK === 'japanese' ? 'japanese' : 'english';
+        body.innerHTML = `${top}${bar}<h2 id="obT">你要考的是 116 年外語領隊</h2>
+          <div class="seg ob-seg" role="group" aria-label="外語考科">${LANG.map(([k, l]) => `<button type="button" data-lang="${k}" class="${k === curT ? 'on' : ''}" aria-pressed="${k === curT}">${l}</button>`).join('')}</div>
+          <p class="kg-d" id="obLangNote">外語科選你報名的語言；其他三科都一樣。之後可以在「設定」改。</p>
+          <p class="ob-big num">${d.days_left}<small> 天</small></p>
+          <p class="kg-d">考試日期：${esc(exTxt)}（以考選部公告為準）。程式會從考試那天往回排：每天告訴你讀幾節、複習哪些題、什麼時候考模擬考。</p>
+          <div class="kg-act"><button type="button" class="v2-btn go" id="obGo">下一步</button></div>`;
+      } else if (step === 1) {
+        const f = fit(), short = f < need;
+        body.innerHTML = `${top}${bar}<h2 id="obT">你每天大約可以讀多久？</h2>
+          <div class="seg ob-seg" role="group" aria-label="每天可讀時間">${OPTS.map(m => `<button type="button" data-m="${m}" class="${m === mins ? 'on' : ''}" aria-pressed="${m === mins}">${m >= 60 ? (m / 60) + ' 小時' : m + ' 分鐘'}</button>`).join('')}</div>
+          <p class="kg-d" aria-live="polite">一節約 ${per} 分鐘，每天 ${mins} 分鐘大約可以讀 <b>${f}</b> 節。${short ? `要在考前讀完全部，每天需要 ${need} 節；時間不夠也沒關係，先照你的時間排，有空時按「加讀」多讀幾節。` : `要在考前讀完全部，每天需要 ${need} 節，時間夠用。`}</p>
+          <p class="v2-sub">之後可以在「我的進度」改。</p>
+          <div class="kg-act"><button type="button" class="v2-btn go" id="obGo">下一步</button><button type="button" class="v2-btn ghost" id="obBack">上一步</button></div>`;
+        body.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => { mins = Number(b.dataset.m); render(); const x = body.querySelector(`[data-m="${mins}"]`); if (x) x.focus(); }; });
+      } else {
+        body.innerHTML = `${top}${bar}<h2 id="obT">每天只要按「繼續」</h2>
+          <ul class="ob-gloss">
+            <li><b>一章</b><span>＝一個考點，例如「護照效期與限制」。讀完整章就集滿一枚入境章。</span></li>
+            <li><b>一節</b><span>＝一片拼圖，約 ${per} 分鐘：先考 → 讀講義 → 記憶小卡 → 講給自己聽 → 助教 → 最後測驗，全對就拼上一片。</span></li>
+            <li><b>複習</b><span>＝快忘記時，程式會把題目排回今日路徑；答錯的題會進錯題本。</span></li>
+          </ul>
+          <div class="kg-act"><button type="button" class="v2-btn go" id="obGo">開始讀第一節</button><button type="button" class="v2-btn ghost" id="obBack">上一步</button></div>`;
+      }
+      body.querySelectorAll('[data-lang]').forEach(btn => { btn.onclick = () => window.TLETrack && window.TLETrack.choose(btn.dataset.lang, body.querySelector('#obLangNote'), () => api('POST', '/api/path/settings', { onboarded: false }).catch(() => {})); });
+      body.querySelector('#obSkip').onclick = () => finish(false);
+      const bk = body.querySelector('#obBack'); if (bk) bk.onclick = () => { step -= 1; render(); };
+      body.querySelector('#obGo').onclick = () => { if (step < 2) { step += 1; render(); } else finish(true); };
+      body.querySelector('#obGo').focus();
+    };
+    render();
+  }
+
+  async function launchNext() {
+    try {
+      const d = await api('GET', '/api/path/today');
+      if (d.next && !d.next.optional) return launchStep(d.next);
+    } catch (e) { /* 失敗就回首頁 */ }
+    T.goto('dashboard');
+  }
+  function launchStep(st) {
+    if (!st) return T.goto('dashboard');
+    if (st.kind === 'chapter') return T.goto('v2-chapter', st.kp);
+    if (st.kind === 'mock') { try { sessionStorage.setItem('tle_mock_pre', st.subject || ''); } catch (e) { /* 略過 */ } return T.goto('mock'); }
+    return T.goto('v2-run', { step: st.id, ids: st.ids, title: st.title, kp: st.kp });
+  }
+
+  Object.assign(V2, { renderPath, launchNext });
+})();

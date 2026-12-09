@@ -1,0 +1,25 @@
+{
+  "build": "202612090955-981b63",
+  "app_version": "3.10.0",
+  "built_at": "2026-12-09T09:55:47.250Z",
+  "pack": {
+    "file": "web/pack.bin",
+    "hash": "981b630a7dbc9072",
+    "bytes": 1466133,
+    "salt": "8M0VW7MT4CaviE0y/oRdQg==",
+    "iter": 600000
+  },
+  "audio": [
+    "app/audio/narration/english-2.mp3",
+    "app/audio/narration/law-1.mp3",
+    "app/audio/narration/law-2.mp3",
+    "app/audio/narration/law-3.mp3",
+    "app/audio/narration/practice-1.mp3",
+    "app/audio/narration/practice-2.mp3"
+  ],
+  "frozen": {
+    "data/content.json": "c315d2a5ee962f0a598d6aa40501bf720f50ea2ba887e90be41c8ad786d1affe",
+    "data/content_variant.json": "6b48b88c00b047172a38c9acddbc5fa6eb3aa4da348954192e2664c1f732714c",
+    "config/scoring.json": "66e20093a8c4c4fab0d82bfeb861836f6de95f7560d6820111ad991eefc1076f"
+  }
+}

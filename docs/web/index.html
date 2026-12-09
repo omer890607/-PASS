@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>考必過</title>
+  <link rel="icon" type="image/svg+xml" href="app/brand/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="app/brand/icon-32.png">
+  <link rel="apple-touch-icon" href="web/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="考必過">
+  <style>/* v3.9.2 考必過品牌標誌：取代原本橘色圓形的「領」 */.v2-rail .rail-brand .mark.logo{background:none;box-shadow:none;padding:0;border-radius:11px;overflow:hidden}.v2-rail .rail-brand .mark.logo img,.v2-titlebar .dot.logo img{display:block;width:100%;height:100%}body.v2.is-desktop .v2-titlebar .dot.logo{background:none;border-radius:5px;overflow:hidden}</style>
+  <!-- 11-26 階段 5：原本 4 個樣式表（styles、ia、theme、v2）合成一份，並刪掉被後面同一個選擇器蓋掉的宣告 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F4F3EF">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="app/app.css">
+  <link rel="stylesheet" href="web/web.css?v=981b630a7dbc9072">
+</head>
+<body>
+  <!-- 頂列：品牌、內容包版本、授權狀態 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" id="brandMark">T</span>
+      <div class="brand-text">
+        <div class="app-name" id="appName">考必過</div>
+        <div class="app-sub" id="appSub">116 年外語領隊（英語）備考 · v3.10.0</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="badge badge-soft" id="contentBadge">內容包載入中</span>
+      <span class="badge badge-license" id="licenseBadge">授權載入中</span>
+    </div>
+  </header>
+
+  <!-- 導覽列：各功能獨立入口 -->
+  <nav class="nav" id="nav"></nav>
+
+  <!-- 主內容區：各視圖由 ui.js 渲染 -->
+  <main id="view" class="view"></main>
+
+  <!-- 訊息提示 -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 列印專用區（答題卡空白列印 / 驗證報告 PDF 列印），螢幕隱藏 -->
+  <div id="printArea" class="print-only"></div>
+
+  <!-- v3.9 會員：登入／試用／到期鎖定（未啟用時什麼都不做）；要比其他程式先載入，才能接住 402 -->
+  <script src="web/boot.js"></script>
+  <script src="app/v2/v2-member.js"></script>
+  <script src="app/v2/v2-track.js"></script>
+  <script src="app/core.js"></script>
+  <!-- F1/F2 純函式模組：先於 ui.js 載入；Node 單測可直接 require 同一份檔 -->
+  <script src="app/foldState.js"></script>
+  <script src="app/sourceStatus.js"></script>
+  <script src="app/englishTokens.js"></script>
+  <script src="app/actionBar.js"></script>
+  <script src="app/ui.js"></script>
+  <script src="app/healthcheck.js"></script>
+  <script src="app/search.js"></script>
+  <script src="app/pacing.js"></script>
+  <script src="app/retention.js"></script>
+  <script src="app/v03.js"></script>
+  <script src="app/teach.js"></script>
+  <script src="app/v2/qr.js"></script>
+  <script src="app/ia.js"></script>
+  <!-- v2.0 清華主線：今日學習路徑、章節閉環、AI 教練；舊視圖保留在「附錄」 -->
+  <script src="app/v2/stamps.js"></script>
+<script src="app/v2/v2-shell.js"></script>
+<script src="app/v2/v2-core.js"></script>
+<script src="app/v2/v2-home.js"></script>
+<script src="app/v2/v2-quiz.js"></script>
+<script src="app/v2/v2-run.js"></script>
+<script src="app/v2/v2-chapter.js"></script>
+<script src="app/v2/v2-result.js"></script>
+<script src="app/v2/v2-library.js"></script>
+<script src="app/v2/v2-appendix.js"></script>
+<script src="app/v2/v2-mustread.js"></script>
+<script src="app/v2/v2-topics.js"></script>
+<script src="app/v2/v2-mloop.js"></script>
+<script src="app/v2/v2-boot.js"></script>
+  <!-- 補強模組為選用：檔案不存在時瀏覽器僅留 404 紀錄，主程式以 window.Enrich?. 判斷容錯，不崩潰 -->
+  <script src="app/enrich.js" defer></script>
+</body>
+</html>

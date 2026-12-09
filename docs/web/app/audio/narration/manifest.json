@@ -1,0 +1,68 @@
+{
+ "version": 1,
+ "built_at": "2026-12-09",
+ "note": "開始前必讀各科口播（兩位主持人對話＋自編口訣），內容取自 data/must_read_v1.json；腳本與查證紀錄在專案檔案「口播」資料夾。語音：Gemini TTS（Leda／Charon）。",
+ "episodes": [
+  {
+   "id": "law-1",
+   "subject": "law",
+   "subject_title": "領隊法規",
+   "n": 1,
+   "title": "契約篇",
+   "covers": "國外旅遊定型化契約、民法旅遊專節",
+   "file": "law-1.mp3",
+   "sec": 650
+  },
+  {
+   "id": "law-2",
+   "subject": "law",
+   "subject_title": "領隊法規",
+   "n": 2,
+   "title": "管理篇",
+   "covers": "領隊人員管理規則、旅行業管理規則、發展觀光條例",
+   "file": "law-2.mp3",
+   "sec": 570
+  },
+  {
+   "id": "law-3",
+   "subject": "law",
+   "subject_title": "領隊法規",
+   "n": 3,
+   "title": "出入境篇",
+   "covers": "海關貨幣外匯、護照、入出國、兩岸條例、消保法",
+   "file": "law-3.mp3",
+   "sec": 413
+  },
+  {
+   "id": "practice-1",
+   "subject": "practice",
+   "subject_title": "領隊實務",
+   "n": 1,
+   "title": "出事了怎麼辦",
+   "covers": "緊急事件（CRISIS）、帶團突發狀況、證照與財物",
+   "file": "practice-1.mp3",
+   "sec": 496
+  },
+  {
+   "id": "practice-2",
+   "subject": "practice",
+   "subject_title": "領隊實務",
+   "n": 2,
+   "title": "救人與帶團",
+   "covers": "急救、急症、航空票務行李、國際禮儀、契約保險",
+   "file": "practice-2.mp3",
+   "sec": 569
+  },
+  {
+   "id": "english-2",
+   "subject": "english",
+   "subject_title": "英語",
+   "n": 2,
+   "title": "對話題與閱讀測驗",
+   "covers": "對話三原則、閱讀四把鑰匙",
+   "file": "english-2.mp3",
+   "sec": 283,
+   "track": "english"
+  }
+ ]
+}
