@@ -82,7 +82,7 @@
       const meta = w.mastered ? '已熟' : `連續答對 ${w.streak}/${w.need}`;
       return `<div class="mk-row v2x-wbrow${w.mastered ? ' done' : ''}">
         ${checkBtn(w.mastered, (w.mastered ? '取消已熟：' : '標為已熟：') + w.word, `data-wmaster="${esc(w.word)}"`)}
-        <div class="mk-main"><p class="v2x-wbword"><b lang="en">${esc(w.word)}</b>${w.zh && w.zh.phonetic ? `<span class="v2x-wbph">/${esc(w.zh.phonetic)}/</span>` : ''}</p>
+        <div class="mk-main"><p class="v2x-wbword"><b lang="en">${esc(w.word)}</b>${w.zh && w.zh.phonetic ? `<span class="v2x-wbph">/${esc(w.zh.phonetic)}/</span>` : ''}${V2.sayBtn(w.word, 'en-GB', '聽 ' + w.word + ' 的發音')}</p>
           <span class="v2x-wbzh">${esc(zh)}</span>
           ${sent ? `<span class="mk-meta v2x-wbsent" lang="en">${esc(sent.length > 140 ? sent.slice(0, 140) + '…' : sent)}</span>` : ''}
           <span class="mk-meta">${esc(meta)}${st.attempts ? `・答對 ${st.correct}/${st.attempts}` : '・還沒練過'}</span></div>
@@ -146,11 +146,11 @@
       if (resp) {
         const zh = resp.zh && resp.zh.glosses ? resp.zh.glosses.slice(0, 3).join('；') : '';
         after = `<section class="g-card" style="display:flex;flex-direction:column;gap:14px"><div class="v2x-verdict ${resp.ok ? 'ok' : 'bad'}">${resp.ok ? '答對了' : '答錯了'}<span>${resp.auto_mastered ? `連續答對 ${resp.need} 次，已自動打勾、排到最下面` : (resp.ok ? `連續答對 ${resp.streak}/${resp.need}` : '連續答對歸零，下一輪再練')}</span></div>
-          <p class="v2x-wbword"><b lang="en">${esc(it.word)}</b>${resp.zh && resp.zh.phonetic ? `<span class="v2x-wbph">/${esc(resp.zh.phonetic)}/</span>` : ''}</p>${zh ? `<span class="v2x-wbzh">${esc(zh)}</span>` : ''}
+          <p class="v2x-wbword"><b lang="en">${esc(it.word)}</b>${resp.zh && resp.zh.phonetic ? `<span class="v2x-wbph">/${esc(resp.zh.phonetic)}/</span>` : ''}${V2.sayBtn(it.word, 'en-GB', '聽 ' + it.word + ' 的發音')}</p>${zh ? `<span class="v2x-wbzh">${esc(zh)}</span>` : ''}
           <div class="q-foot"><span class="kbd">Enter 繼續</span><button type="button" class="v2-btn go" id="wtNext">繼續</button></div></section>`;
       }
       wrap.innerHTML = header() + `<section class="g-card read"><div class="v2x-q-meta"><span>${isMeaning ? '看英文，選出中文意思' : '收藏時的原句：選出空格的字'}</span></div>
-        ${isMeaning ? `<p class="v2x-wtword" lang="en">${esc(it.prompt)}${it.phonetic ? `<span class="v2x-wbph">/${esc(it.phonetic)}/</span>` : ''}</p>` : `<p class="q-stem" lang="en">${esc(it.prompt)}</p>`}
+        ${isMeaning ? `<p class="v2x-wtword" lang="en">${esc(it.prompt)}${it.phonetic ? `<span class="v2x-wbph">/${esc(it.phonetic)}/</span>` : ''}${V2.sayBtn(it.prompt, 'en-GB', '聽發音')}</p>` : `<p class="q-stem" lang="en">${esc(it.prompt)}</p>`}
         <div class="opts" role="group" aria-label="選項">${opts}</div></section>${after}`;
       if (fx && resp) {
         wrap.querySelectorAll('.opt2.right').forEach(el => el.classList.add('fx-pop'));

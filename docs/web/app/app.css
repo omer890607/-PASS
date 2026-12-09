@@ -2875,6 +2875,7 @@ html[data-dark] .sc-list li.ok .sc-ic { background: #fff; color: #17120F; }
 .nr-tx b { font-size: 16px; }
 .nr-tx small { font-size: 13px; opacity: .78; }
 .nr-st { flex: none; font-size: 13px; opacity: .85; white-space: nowrap; }
+.nr-player[hidden] { display: none; }
 .nr-player { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
 .nr-now { font-weight: 700; }
 .nr-seek { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 99px; cursor: pointer;
@@ -2888,3 +2889,9 @@ html[data-dark] .sc-list li.ok .sc-ic { background: #fff; color: #17120F; }
 .nr-r { min-width: 52px; min-height: 44px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .nr-r[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .nr-ep { transition: none; } .nr-ep:hover { transform: none; } }
+
+/* 12-09 發音喇叭（英語、日語題：公布答案後才出現） */
+.say-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; min-width: 36px; margin-left: 8px; padding: 0; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; vertical-align: middle; flex: none; }
+.say-btn svg { width: 18px; height: 18px; }
+.say-btn:hover, .say-btn:focus-visible { background: var(--ink); color: var(--card); border-color: var(--ink); }
+@media (pointer: coarse) { .say-btn { width: 44px; height: 44px; min-width: 44px; } }

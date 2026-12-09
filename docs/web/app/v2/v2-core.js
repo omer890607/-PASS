@@ -50,6 +50,31 @@
   refreshAI();
   const aiOn = () => !!(T.state.ai && T.state.ai.configured && T.state.ai.enabled);
 
+  // 發音（12-09）：瀏覽器內建語音（Web Speech API），電腦與手機網頁版共用。英語指定英式（en-GB）、日語 ja-JP。
+  // speak 一定在點擊當下同步呼叫（iOS 的限制）。任何畫面放一顆 .say-btn[data-say][data-lang] 就會念，不必各自綁事件。
+  const TTS = (() => {
+    const ss = window.speechSynthesis; let voices = [];
+    const load = () => { try { voices = ss ? (ss.getVoices() || []) : []; } catch (e) { voices = []; } };
+    if (ss) { load(); try { ss.addEventListener('voiceschanged', load); } catch (e) { ss.onvoiceschanged = load; } }
+    const norm = l => String(l || '').replace('_', '-').toLowerCase();
+    const pick = lang => { const L = lang.toLowerCase(), p = L.slice(0, 2); return voices.find(v => norm(v.lang) === L) || voices.find(v => norm(v.lang) === p || norm(v.lang).startsWith(p + '-')) || null; };
+    // 語音清單還沒載入時（手機第一次常是空的）先顯示按鈕；載入後確定沒有這個語言的語音才隱藏
+    const can = lang => !!ss && typeof SpeechSynthesisUtterance !== 'undefined' && (voices.length === 0 || !!pick(lang));
+    const say = (text, lang) => {
+      if (!ss || !text) return false;
+      try { ss.cancel(); if (!voices.length) load(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; const v = pick(lang); if (v) u.voice = v; u.rate = 0.9; ss.speak(u); return true; } catch (e) { return false; }
+    };
+    return { can, say, stop: () => { try { if (ss) ss.cancel(); } catch (e) { /* 沒有語音功能 */ } } };
+  })();
+  const SAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  const sayBtn = (text, lang, label) => (lang && text && TTS.can(lang)) ? `<button type="button" class="say-btn" data-say="${esc(text)}" data-lang="${lang}" aria-label="${label || '聽發音'}" title="${label || '聽發音'}">${SAY_ICON}</button>` : '';
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('.say-btn[data-say]') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!TTS.say(b.dataset.say, b.dataset.lang) && T && T.toast) T.toast('這台裝置沒有可用的語音', 'err');
+  }, true);
+
   /* ---------- 英語點字收進單詞本（沿用既有 /api/wordbook；離線英漢字典顯示中文） ---------- */
   const WB = { set: new Set(), loaded: false };
   function wbLoad() {
@@ -96,7 +121,7 @@
     const key = sp.dataset.tok;
     const box = document.createElement('div');
     box.className = 'v2-gloss'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', key + ' 的中文');
-    box.innerHTML = `<div class="gw"><b>${esc(key)}</b><span class="gp"></span></div><div class="gz">查詢中…</div><button type="button" class="v2-btn small gc"></button>`;
+    box.innerHTML = `<div class="gw"><b>${esc(key)}</b><span class="gp"></span>${sayBtn(key, 'en-GB', '聽 ' + key + ' 的發音')}</div><div class="gz">查詢中…</div><button type="button" class="v2-btn small gc"></button>`;
     document.body.appendChild(box);
     const r = sp.getBoundingClientRect();
     const place = () => {
@@ -287,5 +312,5 @@
     }).join('')}${extraLabel ? `<li class="extra">${esc(extraLabel)}</li>` : ''}</ol>`;
   }
 
-  Object.assign(V2, { I, refreshAI, aiOn, WB, wbLoad, passageHtml, enTok, wireTokens, translateBtn, wireTranslate, reducedMotion, quiet, vtSwap, SUBJ, spark, ring, greet, fmtDate, loopBar, MASTER_N, view: () => currentView });
+  Object.assign(V2, { TTS, sayBtn, I, refreshAI, aiOn, WB, wbLoad, passageHtml, enTok, wireTokens, translateBtn, wireTranslate, reducedMotion, quiet, vtSwap, SUBJ, spark, ring, greet, fmtDate, loopBar, MASTER_N, view: () => currentView });
 })();

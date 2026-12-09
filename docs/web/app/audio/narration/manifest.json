@@ -54,6 +54,17 @@
    "sec": 569
   },
   {
+   "id": "english-1",
+   "subject": "english",
+   "subject_title": "英語",
+   "n": 1,
+   "title": "跟著一趟旅行背單字",
+   "covers": "機場、飯店、餐廳、景點、購物、緊急狀況的考過字詞",
+   "file": "english-1.mp3",
+   "sec": 366,
+   "track": "english"
+  },
+  {
    "id": "english-2",
    "subject": "english",
    "subject_title": "英語",
@@ -63,6 +74,58 @@
    "file": "english-2.mp3",
    "sec": 283,
    "track": "english"
+  },
+  {
+   "id": "japanese-1",
+   "subject": "english",
+   "subject_title": "日語",
+   "n": 1,
+   "title": "漢字讀音與單字",
+   "covers": "考過兩年的六個字、漢字讀音、慣用語、外來語與擬聲擬態語",
+   "file": "japanese-1.mp3",
+   "sec": 405,
+   "track": "japanese"
+  },
+  {
+   "id": "japanese-2",
+   "subject": "english",
+   "subject_title": "日語",
+   "n": 2,
+   "title": "文法句型與敬語",
+   "covers": "考過兩年的七個句型、易混句型、敬語、閱讀測驗做法",
+   "file": "japanese-2.mp3",
+   "sec": 345,
+   "track": "japanese"
+  },
+  {
+   "id": "resources-1",
+   "subject": "resources",
+   "subject_title": "觀光資源",
+   "n": 1,
+   "title": "三大原理",
+   "covers": "地形、氣候季風洋流、觀光資源維護",
+   "file": "resources-1.mp3",
+   "sec": 347
+  },
+  {
+   "id": "resources-2",
+   "subject": "resources",
+   "subject_title": "觀光資源",
+   "n": 2,
+   "title": "用故事走一遍歷史",
+   "covers": "古代、歐洲、美洲、亞洲、非洲中東、中國",
+   "file": "resources-2.mp3",
+   "sec": 336
+  },
+  {
+   "id": "resources-3",
+   "subject": "resources",
+   "subject_title": "觀光資源",
+   "n": 3,
+   "title": "環遊世界再回臺灣",
+   "covers": "國家常識、世界遺產、臺灣史地、藝術、節慶",
+   "file": "resources-3.mp3",
+   "sec": 425
   }
  ]
 }

@@ -17,6 +17,18 @@
   const esc = V2.esc;
   const passageHtml = (...a) => V2.passageHtml(...a);
   const translateBtn = (...a) => V2.translateBtn(...a);
+  // 發音喇叭：共用 v2-core.js 的 TTS（只在公布答案後出現；日語讀音題的選項就是答案，作答前不能聽）
+  const TTS = V2.TTS;
+  // 這一題的語言：語文科才有喇叭；日語組的語文科是日語
+  const sayLang = q => (q && q.subject === 'english' && !q.is_variant) ? (window.TLE_TRACK === 'japanese' ? 'ja-JP' : 'en-GB') : null;
+  // 念出來的文字：拿掉題號記號與括號；空格換成停頓（fill 有給就填進正確答案，聽到完整句子）
+  const sayText = (text, fill) => {
+    let t = String(text || '').replace(/（\d+）/g, ' ').replace(/[〔〕]/g, '');
+    const blanks = t.match(/[_＿]{2,}/g) || [];
+    t = t.replace(/[_＿]{2,}/g, (fill && blanks.length === 1) ? ' ' + String(fill).replace(/[〔〕]/g, '') + ' ' : ' , ');
+    return t.replace(/\s+/g, ' ').trim();
+  };
+  const sayBtn = (...a) => V2.sayBtn(...a);
   const wbLoad = (...a) => V2.wbLoad(...a);
   const wireTokens = (...a) => V2.wireTokens(...a);
   const wireTranslate = (...a) => V2.wireTranslate(...a);
@@ -139,7 +151,7 @@
         }
         if (st.phase === 'reveal') {
           const tx = (q.subject === 'english' && window.TLE_TRACK !== 'japanese') ? enTok(q.options[k], q.id, k2 => WB.set.has(k2)) : esc(q.options[k]);
-          return `<div class="${cls}" role="group" aria-label="選項 ${k}${tag ? '・' + tag : ''}"><span class="k">${k}</span><span class="tx">${tx}</span><span class="tg">${tag}</span></div>`;
+          return `<div class="${cls}" role="group" aria-label="選項 ${k}${tag ? '・' + tag : ''}"><span class="k">${k}</span><span class="tx">${tx}</span>${st.resp && st.resp.pretest ? '' : sayBtn(sayText(q.options[k]), sayLang(q), '聽選項 ' + k + ' 的發音')}<span class="tg">${tag}</span></div>`;
         }
         return `<button type="button" class="${cls}" data-k="${k}" ${dis} aria-label="選項 ${k}：${esc(q.options[k])}"><span class="k">${k}</span><span class="tx">${esc(q.options[k])}</span><span class="tg">${tag}</span></button>`;
       }).join('');
@@ -225,7 +237,11 @@
       host.dataset.qkey = qKey;
       host.classList.toggle('v2-still', !fresh);
       const psg = q.passage ? passageHtml(q.passage, q.id, markFn, true) : '';
-      host.innerHTML = head + `<section class="g-card read" aria-live="polite">${meta}${psg}<p class="q-stem">${stemHtml}</p>${isEn ? `<p class="kbd" style="margin:-8px 0 14px">${st.phase === 'reveal' ? '點任何字可看中文並收進單詞本' : '作答中不顯示翻譯；不認識的字點一下先收進單詞本，答完再看中文'}</p>` : ''}${body}</section>${after ? `<section class="g-card" style="display:flex;flex-direction:column;gap:16px">${after}</section>` : ''}`;
+      // 題目的喇叭：公布答案後才有；只有一個空格且只有一個正解時，把正解填進去念完整句子
+      if (fresh) TTS.stop();
+      const accS = (st.resp && st.resp.correct_answers) || [];
+      const stemSay = st.phase === 'reveal' && !(st.resp && st.resp.pretest) ? sayBtn(sayText(q.stem, accS.length === 1 ? q.options[accS[0]] : ''), sayLang(q), '聽題目的發音') : '';
+      host.innerHTML = head + `<section class="g-card read" aria-live="polite">${meta}${psg}<p class="q-stem">${stemHtml}${stemSay}</p>${isEn ? `<p class="kbd" style="margin:-8px 0 14px">${st.phase === 'reveal' ? '點任何字可看中文並收進單詞本' : '作答中不顯示翻譯；不認識的字點一下先收進單詞本，答完再看中文'}</p>` : ''}${body}</section>${after ? `<section class="g-card" style="display:flex;flex-direction:column;gap:16px">${after}</section>` : ''}`;
 
       // 作答回饋：剛作答（或補救重答）的那一刻才播一次
       if (st.fx) {

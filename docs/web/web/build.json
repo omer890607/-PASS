@@ -1,21 +1,27 @@
 {
-  "build": "202612090955-981b63",
+  "build": "202612090957-c6c48e",
   "app_version": "3.10.0",
-  "built_at": "2026-12-09T09:55:47.250Z",
+  "built_at": "2026-12-09T09:57:37.915Z",
   "pack": {
     "file": "web/pack.bin",
-    "hash": "981b630a7dbc9072",
-    "bytes": 1466133,
+    "hash": "c6c48e7e9040b3ff",
+    "bytes": 1475341,
     "salt": "8M0VW7MT4CaviE0y/oRdQg==",
     "iter": 600000
   },
   "audio": [
+    "app/audio/narration/english-1.mp3",
     "app/audio/narration/english-2.mp3",
+    "app/audio/narration/japanese-1.mp3",
+    "app/audio/narration/japanese-2.mp3",
     "app/audio/narration/law-1.mp3",
     "app/audio/narration/law-2.mp3",
     "app/audio/narration/law-3.mp3",
     "app/audio/narration/practice-1.mp3",
-    "app/audio/narration/practice-2.mp3"
+    "app/audio/narration/practice-2.mp3",
+    "app/audio/narration/resources-1.mp3",
+    "app/audio/narration/resources-2.mp3",
+    "app/audio/narration/resources-3.mp3"
   ],
   "frozen": {
     "data/content.json": "c315d2a5ee962f0a598d6aa40501bf720f50ea2ba887e90be41c8ad786d1affe",
