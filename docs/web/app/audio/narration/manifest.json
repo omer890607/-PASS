@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built_at": "2026-12-10",
+ "built_at": "2026-12-11",
  "note": "講義口播（兩位主持人對話＋自編口訣），內容取自 data/must_read_v1.json 與 data/topics_v1.json 講義表（答案照官方答案）；腳本與查證紀錄在專案檔案「口播」資料夾。語音：Gemini TTS（Leda／Charon）。",
  "episodes": [
   {
@@ -143,6 +143,206 @@
     },
     {
      "point": "役男 15 歲那年 12/31 前出國；商務旅行卡每次 90 天；消保申訴 15 日內處理",
+     "mnemonic": ""
+    }
+   ]
+  },
+  {
+   "id": "law-4",
+   "subject": "law",
+   "subject_title": "領隊法規",
+   "n": 4,
+   "title": "外匯、結匯申報與匯率",
+   "covers": "外匯定義、主管機關、申報門檻、牌告匯率",
+   "file": "law-4.mp3",
+   "sec": 386,
+   "notes": [
+    {
+     "point": "外匯＝外國貨幣、票據、有價證券；黃金白銀、飾金飾銀、國際信用卡、加密貨幣、信用狀都不是",
+     "mnemonic": "金銀卡幣狀，都不是外匯"
+    },
+    {
+     "point": "行政主管機關財政部；掌理外匯業務中央銀行；出境攜帶外幣限額由財政部定",
+     "mnemonic": "財政部當老闆，央行做業務"
+    },
+    {
+     "point": "新臺幣 50 萬元以上等值外匯收支要申報（管理外匯條例第 6-1 條）",
+     "mnemonic": ""
+    },
+    {
+     "point": "個人（年滿 18 歲）每年結匯 500 萬美元內直接向銀行辦；每筆 50 萬美元以上要附證明",
+     "mnemonic": "一年五百萬，一筆五十萬，都是美元"
+    },
+    {
+     "point": "委託他人結匯以委託人名義申報、由委託人負責；申報書不得要求更改",
+     "mnemonic": ""
+    },
+    {
+     "point": "牌告買入賣出是銀行角度：買外幣現鈔看現金賣出、賣外幣現鈔看現金買入、賣旅行支票看即期買入",
+     "mnemonic": "站在銀行的櫃台裡面看"
+    },
+    {
+     "point": "國外刷卡以商店請款日匯率計算",
+     "mnemonic": ""
+    },
+    {
+     "point": "人民幣 CNY（不是 RMB）；英國、瑞士不用歐元；百元美鈔是富蘭克林",
+     "mnemonic": "China 的 C、N、Y"
+    },
+    {
+     "point": "疑似洗錢向法務部調查局舉報；偽變造外幣未達 200 美元也要記身分並報警",
+     "mnemonic": ""
+    }
+   ]
+  },
+  {
+   "id": "law-5",
+   "subject": "law",
+   "subject_title": "領隊法規",
+   "n": 5,
+   "title": "兩岸條例與兩岸政策",
+   "covers": "陸委會海基會、期限數字、物品廣告、兩岸協議、旅遊警示與政策",
+   "file": "law-5.mp3",
+   "sec": 466,
+   "notes": [
+    {
+     "point": "陸委會統籌大陸事務；海基會受託處理兩岸往來（政府捐助逾二分之一）",
+     "mnemonic": "陸委會是官方大腦，海基會是民間窗口"
+    },
+    {
+     "point": "大陸文書經海基會驗證推定為真正；大陸民事判決要向法院聲請認可",
+     "mnemonic": ""
+    },
+    {
+     "point": "大陸人民繼承臺灣遺產：3 年內書面向法院表示，逾期視為拋棄",
+     "mnemonic": "三年不說，就當不要"
+    },
+    {
+     "point": "通商通航、限制入陸經立法院；會期內 1 個月未決議視為同意",
+     "mnemonic": ""
+    },
+    {
+     "point": "越界捕魚罰船長 30 萬～1,000 萬；大陸就醫 6 個月內申請健保核退",
+     "mnemonic": ""
+    },
+    {
+     "point": "行為地跨兩岸以臺灣為行為地；結婚依行為地規定；大陸食品以進口論",
+     "mnemonic": ""
+    },
+    {
+     "point": "金門協議（79 年）遣返刑事犯與偷渡犯；避免雙重課稅協議已簽未生效",
+     "mnemonic": ""
+    },
+    {
+     "point": "旅遊警示：外國看外交部、陸港澳看陸委會；陸港澳 113/6/27 起橙色",
+     "mnemonic": "外國找外交部，陸港澳找陸委會"
+    },
+    {
+     "point": "小三通：金門–廈門、金門–泉州、馬祖–福州（馬祖–湄洲錯）",
+     "mnemonic": "金廈、金泉、馬福"
+    },
+    {
+     "point": "打的＝搭計程車；四原則和平對等民主對話（沒有人權）；三道防護網沒有文化",
+     "mnemonic": ""
+    }
+   ]
+  },
+  {
+   "id": "law-6",
+   "subject": "law",
+   "subject_title": "領隊法規",
+   "n": 6,
+   "title": "保險、出團、廣告與違規",
+   "covers": "責任保險金額、履約保證、罰則、報備期限、廣告",
+   "file": "law-6.mp3",
+   "sec": 352,
+   "notes": [
+    {
+     "point": "旅行社投保責任保險與履約保證保險，不是旅行平安險",
+     "mnemonic": ""
+    },
+    {
+     "point": "責任險：死亡最低 250 萬最高 500 萬；醫療 10～20 萬；家屬善後 10 萬（國內 5 萬）；證件 2,000 元",
+     "mnemonic": "死亡兩百五，醫療十萬，家屬十萬，證件兩千"
+    },
+    {
+     "point": "沒投保旅客死亡賠最低投保金額 3 倍＝750 萬；班機延誤保險期間延長不超過 24 小時",
+     "mnemonic": ""
+    },
+    {
+     "point": "舊題目答案已改：死亡最低 200→250 萬、契約保管 1→3 年、甲種履保 2,000→3,000 萬",
+     "mnemonic": ""
+    },
+    {
+     "point": "沒保險罰 3～50 萬並停止業務、3 個月內辦妥；沒簽書面契約罰 1～5 萬",
+     "mnemonic": ""
+    },
+    {
+     "point": "職員異動 10 日；停業 1 個月以上 15 日內報備、最長 1 年可展延一次；復業 15 日；契約保管 3 年；緊急事故 24 小時",
+     "mnemonic": "人事十天，停業復業十五天，契約留三年，出事一天內"
+    },
+    {
+     "point": "代辦證照遺失 24 小時內報領務局、警察或觀光署（沒有移民署）；商標以 1 個為限",
+     "mnemonic": ""
+    },
+    {
+     "point": "廣告現行可用註冊商標替代公司名稱，不限業別",
+     "mnemonic": ""
+    }
+   ]
+  },
+  {
+   "id": "law-7",
+   "subject": "law",
+   "subject_title": "領隊法規",
+   "n": 7,
+   "title": "法規補遺",
+   "covers": "陸客來臺、檢疫防疫、赴陸公務員、簽證、民宿、航空保安、港澳、觀光政策",
+   "file": "law-7.mp3",
+   "sec": 515,
+   "notes": [
+    {
+     "point": "陸客團進團出每團 5～40 人；金門組團最少 3 人；逾期行方不明每人扣保證金 5 萬",
+     "mnemonic": "五到四十，團進團出"
+    },
+    {
+     "point": "我方在大陸用「台灣海峽兩岸觀光旅遊協會」（北京、上海、福州）；對方是「海峽兩岸旅遊交流協會」",
+     "mnemonic": ""
+    },
+    {
+     "point": "鮮果實、寵物鼠即使檢疫合格也不能隨身帶入境",
+     "mnemonic": "鮮果和老鼠，進不了門"
+    },
+    {
+     "point": "非洲豬瘟疫區肉品未申報第一次至少罰 20 萬；口蹄疫區牛肉擅自輸入 7 年以下徒刑",
+     "mnemonic": ""
+    },
+    {
+     "point": "疑似傳染病持續發燒超過 48 小時；領隊要通報檢疫單位並提供名單；登革熱不流鼻涕",
+     "mnemonic": ""
+    },
+    {
+     "point": "公務員赴陸向內政部申請；不得對大陸旗歌政治人物致敬、鞠躬、合唱",
+     "mnemonic": "公務員赴陸，找內政部"
+    },
+    {
+     "point": "韓國免簽 90 天；赴英國免簽 180 天、英國人來臺 90 天；赴英就學要先辦簽證；赴美要 ESTA",
+     "mnemonic": ""
+    },
+    {
+     "point": "民宿向直轄市或縣市政府登記；未登記經營罰 6～30 萬",
+     "mnemonic": ""
+    },
+    {
+     "point": "三腳架收合超過 60 公分要託運；水銀溫度計不得帶；酒 24% 以下不限；尖物 5 公分內；噴劑 2 公升託運",
+     "mnemonic": "腳架六十，酒二十四，尖的五公分，噴劑兩公升"
+    },
+    {
+     "point": "港澳條例的香港含新界；港澳投資 600 萬可申請居留；自拍棒不是港澳禁止物品",
+     "mnemonic": ""
+    },
+    {
+     "point": "臺灣觀光品牌 3.0：TAIWAN – Waves of Wonder；搭郵輪離境不繳機場服務費",
      "mnemonic": ""
     }
    ]
@@ -614,6 +814,112 @@
    ]
   },
   {
+   "id": "english-3",
+   "subject": "english",
+   "subject_title": "英語",
+   "n": 3,
+   "title": "機場、機上、入境與緊急狀況",
+   "covers": "報到行李安檢、機上、入境海關、退稅證件、生病安全遺失天災",
+   "file": "english-3.mp3",
+   "sec": 483,
+   "notes": [
+    {
+     "point": "terminal 航廈；confirm my flight 確認機位；baggage allowance 行李限額；exceed the weight limit 超重；pack light 少帶行李",
+     "mnemonic": ""
+    },
+    {
+     "point": "banned items 違禁物品；be confiscated 被沒收；restricted area 管制區；aisle seat 走道座位；an upgrade to business class 升等",
+     "mnemonic": "confiscate 的 fisc＝財政，收歸公庫"
+    },
+    {
+     "point": "turbulence 亂流；remain seated 留在座位；overhead compartment 上方置物櫃；airsickness bag 嘔吐袋；layover 轉機停留",
+     "mnemonic": ""
+    },
+    {
+     "point": "immigration 證照查驗；baggage carousel 行李轉盤；claim tag 行李提領條；anything to declare? / nothing to declare",
+     "mnemonic": "lift the requirement＝把規定拿掉"
+    },
+    {
+     "point": "customs declaration form 海關申報單；agricultural products 農產品；random luggage search 隨機抽查；deported 驅逐出境",
+     "mnemonic": ""
+    },
+    {
+     "point": "tax refund 退稅；embassy 大使館；Entry Certificate 入國證明書；have a new one reissued 補發",
+     "mnemonic": ""
+    },
+    {
+     "point": "symptoms 症狀；allergies 過敏；sprained ankle 腳踝扭傷；over-the-counter 成藥；rehabilitation 復健；insect repellent 防蚊液",
+     "mnemonic": "over-the-counter，從櫃台直接買"
+    },
+    {
+     "point": "fasten your seat belts 繫安全帶；life jacket 救生衣；hazard warning lights 危險警示燈；beware of 小心",
+     "mnemonic": ""
+    },
+    {
+     "point": "report a theft 報竊案；dispatch 派遣；vandalism 破壞公物；erupt 爆發；drought 乾旱；put out 熄滅",
+     "mnemonic": ""
+    },
+    {
+     "point": "對話：問會不會暈機 → Yes, do you have medicine for that?",
+     "mnemonic": ""
+    }
+   ],
+   "track": "english"
+  },
+  {
+   "id": "english-4",
+   "subject": "english",
+   "subject_title": "英語",
+   "n": 4,
+   "title": "景點導覽與生活職場字彙",
+   "covers": "景點建築、旅遊型態、片語搭配、易混單字、對話題技巧",
+   "file": "english-4.mp3",
+   "sec": 450,
+   "notes": [
+    {
+     "point": "landmark 地標；monument 古蹟；archaeological site 考古遺址；fort 堡壘；masterpieces 傑作",
+     "mnemonic": ""
+    },
+    {
+     "point": "spectacular／breathtaking 壯觀／令人屏息；under renovation 整修中；admission fee 入場費；highlights 精華",
+     "mnemonic": "breathtaking：美到把呼吸拿走"
+    },
+    {
+     "point": "itinerary 行程表；excursion 短途旅行；inclusive holiday 全包式假期；staycation 在地度假",
+     "mnemonic": "staycation＝stay＋vacation"
+    },
+    {
+     "point": "sustainable tourism 永續旅遊；authentic experiences 道地體驗；ritual 儀式；vendors 小販",
+     "mnemonic": ""
+    },
+    {
+     "point": "abide by 遵守；cater to 迎合；deal with 處理；get along with 相處融洽；fed up with 受夠了；on behalf of 代表",
+     "mnemonic": ""
+    },
+    {
+     "point": "look forward to／commitment to／worth 後面接 V-ing",
+     "mnemonic": "期待、致力、值得，後面都加 ing"
+    },
+    {
+     "point": "a quarter to seven＝六點四十五；form a queue 排隊；check availability 確認空位",
+     "mnemonic": "to 是「還差」"
+    },
+    {
+     "point": "conceal 隱藏／reveal 顯露；compensation 賠償；incentive 誘因；dimensions 尺寸；questionnaire 問卷",
+     "mnemonic": ""
+    },
+    {
+     "point": "house（動詞）收藏容納；complement 搭配得宜；decline 婉拒；tout 吹捧；improvise 即興",
+     "mnemonic": ""
+    },
+    {
+     "point": "對話：Who 回答人；請求幫忙回 Sure, no problem；I wonder if 是客氣請求",
+     "mnemonic": ""
+    }
+   ],
+   "track": "english"
+  },
+  {
    "id": "japanese-1",
    "subject": "english",
    "subject_title": "日語",
@@ -791,6 +1097,110 @@
     },
     {
      "point": "陽明山火山；太魯閣跨花蓮南投臺中；賴和是臺灣的魯迅",
+     "mnemonic": ""
+    }
+   ]
+  },
+  {
+   "id": "resources-4",
+   "subject": "resources",
+   "subject_title": "觀光資源",
+   "n": 4,
+   "title": "國家常識，用線索認國家",
+   "covers": "歐洲、亞洲、美洲、非洲與大洋洲的國家線索",
+   "file": "resources-4.mp3",
+   "sec": 464,
+   "notes": [
+    {
+     "point": "歐洲最北觀景台（北緯 71 度）是挪威北角；末日種子庫在斯瓦巴",
+     "mnemonic": ""
+    },
+    {
+     "point": "都柏林在愛爾蘭島；英鎊用在英格蘭威爾斯蘇格蘭北愛；愛爾蘭用歐元",
+     "mnemonic": "北愛用英鎊，愛爾蘭用歐元"
+    },
+    {
+     "point": "萊茵河：瑞士、德國、法國邊界、荷蘭出海，沒有義大利；克羅埃西亞 2023 用歐元",
+     "mnemonic": "瑞士出發，荷蘭出海"
+    },
+    {
+     "point": "多島海是愛琴海；格陵蘭外交國防財政由丹麥代理；歐洲議會正式在史特拉斯堡（115 年答案布魯塞爾）",
+     "mnemonic": ""
+    },
+    {
+     "point": "巴基斯坦屬南亞不屬中亞；土耳其首都安卡拉；兩河流域在伊拉克；羅興亞人逃往孟加拉",
+     "mnemonic": ""
+    },
+    {
+     "point": "青函隧道連北海道與本州；濟州島是韓國第一大島；韓國稱日本海為東海",
+     "mnemonic": "在自己的東邊，就叫東海"
+    },
+    {
+     "point": "東協會旗是水稻；越南與京族同源；錫礦在馬來半島",
+     "mnemonic": ""
+    },
+    {
+     "point": "仙人掌王國墨西哥；厄瓜多有赤道紀念碑；女巫市集在玻利維亞；加拿大首都渥太華",
+     "mnemonic": "厄瓜多就是赤道"
+    },
+    {
+     "point": "五大湖：蘇必略、密西根、休倫、伊利、安大略（路易斯湖不是）",
+     "mnemonic": "HOMES"
+    },
+    {
+     "point": "衣索匹亞：最早基督教國家、咖啡起源；東非大遷徙沒有老虎；摩洛哥不是大英國協",
+     "mnemonic": ""
+    },
+    {
+     "point": "紐西蘭：瓦湯頤條約 1840、碰鼻禮與 Haka、螢火蟲洞；白澳政策 1901；吉里巴斯跨四個半球",
+     "mnemonic": ""
+    }
+   ]
+  },
+  {
+   "id": "resources-5",
+   "subject": "resources",
+   "subject_title": "觀光資源",
+   "n": 5,
+   "title": "世界遺產與著名景點",
+   "covers": "考過的世界遺產、除名原因、景點在哪裡",
+   "file": "resources-5.mp3",
+   "sec": 339,
+   "notes": [
+    {
+     "point": "馬丘比丘屬印加，梯田在陡坡保持水土，不是 11 世紀建；菲律賓梯田是文化景觀",
+     "mnemonic": ""
+    },
+    {
+     "point": "雅典衛城：山門、帕德嫩、厄瑞克忒翁；卡納克 130 多根石柱；阿布辛貝為亞斯文高壩搬遷",
+     "mnemonic": ""
+    },
+    {
+     "point": "利物浦海事商城 2021 年因過度開發除名",
+     "mnemonic": "蓋太多，就被踢出去"
+    },
+    {
+     "point": "鐵路遺產：塞默林（奧地利）、阿布拉－伯爾尼納（瑞士義大利）、大吉嶺（印度）",
+     "mnemonic": ""
+    },
+    {
+     "point": "中南半島：下龍灣、吳哥、順化；婆羅浮屠在爪哇、神山在沙巴，不算",
+     "mnemonic": "婆羅浮屠和神山在島上，不在半島"
+    },
+    {
+     "point": "佛國寺石窟庵 8 世紀新羅；慶州沒有屋頂的博物館；濟州島世界遺產地質公園濕地全有",
+     "mnemonic": ""
+    },
+    {
+     "point": "首里城在沖繩；白川鄉合掌造跟大雪有關；岡山後樂園不是世界遺產",
+     "mnemonic": "合掌是為了讓雪滑下來"
+    },
+    {
+     "point": "西班牙最晚的遺產是高第作品；聖索菲亞 1453 年後改清真寺；黃石是地熱噴泉",
+     "mnemonic": ""
+    },
+    {
+     "point": "小美人魚在哥本哈根；杜布羅夫尼克在克羅埃西亞；海德堡不在羅曼蒂克大道；德國啤酒未列無形遺產",
      "mnemonic": ""
     }
    ]

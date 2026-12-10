@@ -1,22 +1,28 @@
 {
-  "build": "202612101625-67f620",
-  "app_version": "3.12.6",
-  "built_at": "2026-12-10T16:25:48.315Z",
+  "build": "202612101640-d277fc",
+  "app_version": "3.12.7",
+  "built_at": "2026-12-10T16:40:17.295Z",
   "pack": {
     "file": "web/pack.bin",
-    "hash": "67f6208b1cc13c89",
-    "bytes": 1591447,
+    "hash": "d277fc22ff7a7cca",
+    "bytes": 1597290,
     "salt": "8M0VW7MT4CaviE0y/oRdQg==",
     "iter": 600000
   },
   "audio": [
     "app/audio/narration/english-1.mp3",
     "app/audio/narration/english-2.mp3",
+    "app/audio/narration/english-3.mp3",
+    "app/audio/narration/english-4.mp3",
     "app/audio/narration/japanese-1.mp3",
     "app/audio/narration/japanese-2.mp3",
     "app/audio/narration/law-1.mp3",
     "app/audio/narration/law-2.mp3",
     "app/audio/narration/law-3.mp3",
+    "app/audio/narration/law-4.mp3",
+    "app/audio/narration/law-5.mp3",
+    "app/audio/narration/law-6.mp3",
+    "app/audio/narration/law-7.mp3",
     "app/audio/narration/practice-1.mp3",
     "app/audio/narration/practice-2.mp3",
     "app/audio/narration/practice-3.mp3",
@@ -26,7 +32,9 @@
     "app/audio/narration/practice-7.mp3",
     "app/audio/narration/resources-1.mp3",
     "app/audio/narration/resources-2.mp3",
-    "app/audio/narration/resources-3.mp3"
+    "app/audio/narration/resources-3.mp3",
+    "app/audio/narration/resources-4.mp3",
+    "app/audio/narration/resources-5.mp3"
   ],
   "frozen": {
     "data/content.json": "c315d2a5ee962f0a598d6aa40501bf720f50ea2ba887e90be41c8ad786d1affe",

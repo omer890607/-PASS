@@ -1,4 +1,4 @@
-/* 考必過網頁版 202612101625-67f620 */
+/* 考必過網頁版 202612101640-d277fc */
 self.__kbgMakeTrack = function () {
 var __kbgTrackMod = (() => {
   var __create = Object.create;
@@ -2596,7 +2596,7 @@ return __kbgTrackMod;
   // src/sw.js
   init_define_KBG_PRECACHE();
   var idb = require_idb();
-  var BUILD = "202612101625-67f620";
+  var BUILD = "202612101640-d277fc";
   var PRECACHE = define_KBG_PRECACHE_default;
   var APP_CACHE = "kbg-app-" + BUILD;
   var AUDIO_CACHE = "kbg-audio";
