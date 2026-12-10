@@ -279,10 +279,9 @@
     try { await auLoad(); } catch (e) { root.innerHTML = `<div class="v2-wrap"><div class="g-card"><p>載入失敗：${esc(e.message)}</p></div></div>`; return; }
     const I = V2.I || {};
     const total = AU.eps.reduce((a, e) => a + (e.sec || 0), 0);
-    const art = e => `<span class="au-art s-${esc(e.subject)}" aria-hidden="true"><b class="num">${e.n}</b></span>`;
     const card = e => `<li class="au-ep" data-id="${esc(e.id)}">
         <button type="button" class="au-main" data-open="${esc(e.id)}" aria-label="${esc(e.title)}：看重點和口訣">
-          ${art(e)}<span class="au-tx"><b>${esc(e.title)}</b><small class="au-st">${esc(auStatus(e))}</small></span>
+          <span class="au-tx"><b>${esc(e.title)}</b><small><span class="au-st-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="au-st">${esc(auStatus(e))}</span></small></span>
         </button>
         <button type="button" class="au-pp" data-pp="${esc(e.id)}" aria-label="播放 ${esc(e.title)}">${I.play || '▶'}</button>
         <div class="au-ctl" hidden>
@@ -381,7 +380,7 @@
     sh.className = 'au-sheet'; sh.id = 'auSheet';
     sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'auShT');
     sh.innerHTML = `<div class="au-grab" aria-hidden="true"></div>
-      <header class="au-sh-h"><span class="au-art s-${esc(e.subject)}" aria-hidden="true"><b class="num">${e.n}</b></span>
+      <header class="au-sh-h">
         <div><small>${esc(e.subject_title || '')}・第 ${e.n} 集・${mins(e.sec)} 分鐘</small><h2 id="auShT">${esc(e.title)}</h2></div>
         <button type="button" class="m-icon-btn au-x" aria-label="關閉">${I.x || '×'}</button></header>
       <button type="button" class="v2-btn go au-sh-play" data-on=""></button>

@@ -90,64 +90,10 @@
       <p class="disclaim">預估分數依你的作答推估，僅供參考，不代表保證。本程式為非官方出版品，與交通部觀光署無隸屬關係。</p>
     </div>`;
     const go = root.querySelector('#goNext');
-    if (go) go.onclick = () => celebrate(go, () => launchStep(d.next));
+    if (go) go.onclick = () => launchStep(d.next);
     root.querySelectorAll('[data-to]').forEach(c => { c.onclick = () => T.goto(c.dataset.to); });
     if (V2.wireMustReadCard) V2.wireMustReadCard(root);
-    // 講義口播卡：正在播就顯示集名、音條會跳
-    const au = root.querySelector('#mhAudio');
-    if (au && V2.onAudio) {
-      const paint = () => {
-        if (!au.isConnected) { off(); return; }
-        const n = V2.audioNow ? V2.audioNow() : null;
-        au.classList.toggle('playing', !!(n && n.playing));
-        const s2 = au.querySelector('#mhAudioS');
-        if (s2) s2.textContent = n ? `${n.playing ? '正在播' : '暫停在'}・${n.title}` : `${nAudio} 集・開車通勤也能聽`;
-      };
-      const off = V2.onAudio(paint);
-      paint();
-    }
     if (d.settings && !d.settings.onboarded && !document.querySelector('#onboard')) openOnboarding(d, () => renderPath(root));
-  }
-
-  /* 12-10 omer：「從這裡開始」點下去先抖一下、撒一點彩花，再進讀講義。減少動態時直接進去。 */
-  function celebrate(el, then) {
-    if (el.dataset.busy) return;
-    if (V2.reducedMotion() || !Element.prototype.animate) return then();
-    el.dataset.busy = '1';
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* 不支援就算了 */ }
-    el.animate([
-      { transform: 'none' }, { transform: 'rotate(-2.2deg) scale(.985)' }, { transform: 'rotate(2deg) scale(.99)' },
-      { transform: 'rotate(-1.3deg)' }, { transform: 'rotate(.8deg)' }, { transform: 'none' }
-    ], { duration: 420, easing: 'cubic-bezier(.36,.07,.19,.97)' });
-    confetti(el);
-    setTimeout(() => { delete el.dataset.busy; if (V2.markFrom) V2.markFrom(el); then(); }, 640);
-  }
-  function confetti(el) {
-    const r = el.getBoundingClientRect();
-    const layer = document.createElement('div');
-    layer.className = 'm-confetti';
-    layer.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(layer);
-    const cs = getComputedStyle(document.documentElement);
-    const acc = (cs.getPropertyValue('--m-acc') || '').trim() || '#3A5BA0';
-    const colors = [acc, '#E8A33D', '#E26D5A', '#4FA37A', '#8E7CC3', '#F2C94C'];
-    const cx = r.left + r.width / 2, cy = r.top + r.height * 0.42;
-    for (let i = 0; i < 34; i++) {
-      const p = document.createElement('i');
-      const w = 5 + Math.random() * 5, h = Math.random() < .35 ? w : w * (1.6 + Math.random());
-      p.style.cssText = `left:${cx}px;top:${cy}px;width:${w}px;height:${h}px;background:${colors[i % colors.length]};border-radius:${Math.random() < .3 ? '50%' : '2px'}`;
-      layer.appendChild(p);
-      const ang = (Math.PI * 2 * i) / 34 + (Math.random() - .5) * .5;
-      const dist = 70 + Math.random() * Math.min(150, r.width * .55);
-      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * .75 - 40;
-      const rot = (Math.random() - .5) * 720;
-      p.animate([
-        { transform: 'translate(-50%,-50%) scale(.4) rotate(0)', opacity: 1 },
-        { transform: `translate(calc(-50% + ${dx * .8}px), calc(-50% + ${dy * .8}px)) scale(1) rotate(${rot * .6}deg)`, opacity: 1, offset: .55 },
-        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 90}px)) scale(.9) rotate(${rot}deg)`, opacity: 0 }
-      ], { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
-    }
-    setTimeout(() => layer.remove(), 1500);
   }
 
   /* ================= 12-10 手機版首頁：一張主卡＋一個「繼續」，其餘縮成一眼看懂的小格 ================= */
@@ -158,7 +104,6 @@
     const est = st.estimate;
     const plan = d.plan || { recommended: 3 };
     const goal = plan.short_of_time ? (st.sections_per_day || plan.recommended) : plan.recommended;
-    const pct = req.length ? d.progress.done / req.length : 1;
     // 主卡標題：「新的一節：提防片語…」拆成小標「新的一節」＋大字重點；說明只留「第幾節・哪一章」
     const nx = d.next || null;
     const tt = nx ? String(nx.title || '') : '';
@@ -187,18 +132,12 @@
         <div class="mh-days" aria-label="距離考試 ${d.days_left} 天"><b class="num">${d.days_left}</b><span>天後考試</span></div>
       </header>
       ${notice}
-      <div class="mh-stack${nx ? '' : ' idle'}">
-        ${nx ? `<button type="button" class="mh-start" id="goNext" aria-labelledby="mhT" aria-describedby="mhSub">` : `<section class="mh-start" aria-labelledby="mhT">`}
-          <span class="mh-start-k"><span class="mh-chip">${esc(kicker)}</span>${req.length ? `<span class="num">今天 ${Math.min(d.progress.done, req.length)} / ${req.length}</span>` : ''}</span>
-          <span class="mh-start-h" id="mhT">${allDone ? '今天完成了' : nx && nx.optional ? '再學一節' : '從這裡開始'}</span>
-          <span class="mh-start-t" id="mhSub">${esc(head)}</span>
-          <span class="mh-line" aria-hidden="true"><i style="--p:${pct.toFixed(3)}"></i></span>
-          ${nx ? `<span class="mh-start-go" aria-hidden="true">${I.arrow}</span>` : ''}
-        ${nx ? '</button>' : '</section>'}
-      </div>
-      ${nAudio ? `<button type="button" class="mh-audio" id="mhAudio" data-to="v2-audio">
-        <span class="mh-audio-ic" aria-hidden="true">${I.phones}</span>
-        <span class="mh-audio-tx"><b>講義口播</b><small id="mhAudioS">${nAudio} 集・開車通勤也能聽</small></span>
+      ${nx ? `<button type="button" class="mh-row mh-start" id="goNext" aria-describedby="mhSub">
+        <span class="mh-row-tx"><b id="mhT">${nx.optional ? '再學一節' : '從這裡開始'}</b><small id="mhSub">${esc(kicker)}・${esc(head)}</small></span>
+        <span class="mh-go" aria-hidden="true">${I.arrow}</span></button>`
+        : `<section class="mh-row mh-start done" aria-labelledby="mhT"><span class="mh-row-tx"><b id="mhT">今天完成了</b><small>${esc(head)}</small></span><span class="mh-ok" aria-hidden="true">${I.check}</span></section>`}
+      ${nAudio ? `<button type="button" class="mh-row mh-audio" id="mhAudio" data-to="v2-audio">
+        <span class="mh-row-tx"><b>講義口播</b><small id="mhAudioS">${nAudio} 集・開車通勤也能聽</small></span>
         <span class="mh-eq" aria-hidden="true"><i></i><i></i><i></i></span>${I.chev}</button>` : ''}
       ${todo ? `<section class="mh-sec" aria-labelledby="mhTodo"><h3 id="mhTodo">今天要做<small>約 ${d.minutes} 分鐘</small></h3><ul class="mh-todo">${todo}</ul></section>` : ''}
       ${mrSubs ? `<section class="mh-sec" aria-labelledby="mhMr"><h3 id="mhMr">開始前必讀<small>近五年常考重點・有口播</small></h3><div class="mh-mr">${mrSubs}</div></section>` : ''}
@@ -230,18 +169,38 @@
     if (d.settings && !d.settings.onboarded && !document.querySelector('#onboard')) openOnboarding(d, () => renderPath(root));
   }
 
-  /* 12-10 omer：「從這裡開始」點下去先抖一下、撒一點彩花，再進讀講義。減少動態時直接進去。 */
+  /* 12-10 omer：「從這裡開始」是小長條；點下去先抖一下、撒一點彩花，再從長條展開成整頁、進讀講義。減少動態時直接進去。 */
   function celebrate(el, then) {
     if (el.dataset.busy) return;
     if (V2.reducedMotion() || !Element.prototype.animate) return then();
     el.dataset.busy = '1';
     try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* 不支援就算了 */ }
     el.animate([
-      { transform: 'none' }, { transform: 'rotate(-2.2deg) scale(.985)' }, { transform: 'rotate(2deg) scale(.99)' },
-      { transform: 'rotate(-1.3deg)' }, { transform: 'rotate(.8deg)' }, { transform: 'none' }
-    ], { duration: 420, easing: 'cubic-bezier(.36,.07,.19,.97)' });
+      { transform: 'none' }, { transform: 'translateX(-5px) rotate(-1deg)' }, { transform: 'translateX(5px) rotate(1deg)' },
+      { transform: 'translateX(-3px) rotate(-.5deg)' }, { transform: 'translateX(2px)' }, { transform: 'none' }
+    ], { duration: 380, easing: 'cubic-bezier(.36,.07,.19,.97)' });
     confetti(el);
-    setTimeout(() => { delete el.dataset.busy; if (V2.markFrom) V2.markFrom(el); then(); }, 640);
+    setTimeout(() => unfold(el, () => { delete el.dataset.busy; then(); }), 320);
+  }
+  // 長條展開成整頁：一層跟長條同色的面板從長條的位置撐滿螢幕，新頁畫好後再淡出
+  function unfold(el, then) {
+    const r = el.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    const ov = document.createElement('div');
+    ov.className = 'm-unfold';
+    ov.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(ov);
+    const from = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px round 20px)`;
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      then();
+      setTimeout(() => { const f = ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease', fill: 'forwards' }); f.onfinish = () => ov.remove(); setTimeout(() => ov.remove(), 600); }, 220);
+    };
+    try {
+      const a = ov.animate([{ clipPath: from, WebkitClipPath: from }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', WebkitClipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+      a.onfinish = finish;
+    } catch (e) { /* 不支援 clip-path 動畫 */ }
+    setTimeout(finish, 600);
   }
   function confetti(el) {
     const r = el.getBoundingClientRect();
@@ -250,8 +209,8 @@
     layer.setAttribute('aria-hidden', 'true');
     document.body.appendChild(layer);
     const cs = getComputedStyle(document.documentElement);
-    const acc = (cs.getPropertyValue('--m-acc') || '').trim() || '#3A5BA0';
-    const colors = [acc, '#E8A33D', '#E26D5A', '#4FA37A', '#8E7CC3', '#F2C94C'];
+    const acc = (cs.getPropertyValue('--m-acc') || '').trim() || '#F05A28';
+    const colors = [acc, '#F7A072', '#F2C94C', '#4FA37A', '#7FB7E6', '#E26D5A'];
     const cx = r.left + r.width / 2, cy = r.top + r.height * 0.42;
     for (let i = 0; i < 34; i++) {
       const p = document.createElement('i');
