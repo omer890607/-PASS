@@ -132,9 +132,10 @@
         <div class="mh-days" aria-label="距離考試 ${d.days_left} 天"><b class="num">${d.days_left}</b><span>天後考試</span></div>
       </header>
       ${notice}
-      ${nx ? `<button type="button" class="mh-row mh-start" id="goNext" aria-describedby="mhSub">
-        <span class="mh-row-tx"><b id="mhT">${nx.optional ? '再學一節' : '從這裡開始'}</b><small id="mhSub">${esc(kicker)}・${esc(head)}</small></span>
-        <span class="mh-go" aria-hidden="true">${I.arrow}</span></button>`
+      ${nx ? `<div class="mh-row mh-start mh-slide">
+        <span class="mh-trail" aria-hidden="true"></span>
+        <button type="button" class="mh-knob" id="goNext" aria-label="${nx.optional ? '再學一節' : '從這裡開始'}：往右滑開始" aria-describedby="mhSub">${I.arrow}</button>
+        <span class="mh-row-tx mh-slide-tx"><b id="mhT">${nx.optional ? '再學一節' : '從這裡開始'}</b><small id="mhSub">${esc(kicker)}・${esc(head)}</small></span></div>`
         : `<section class="mh-row mh-start done" aria-labelledby="mhT"><span class="mh-row-tx"><b id="mhT">今天完成了</b><small>${esc(head)}</small></span><span class="mh-ok" aria-hidden="true">${I.check}</span></section>`}
       ${nAudio ? `<button type="button" class="mh-row mh-audio" id="mhAudio" data-to="v2-audio">
         <span class="mh-row-tx"><b>講義口播</b><small id="mhAudioS">${nAudio} 集・開車通勤也能聽</small></span>
@@ -150,7 +151,7 @@
       <p class="disclaim">預估僅供參考。本程式為非官方出版品，與交通部觀光署無隸屬關係。</p>
     </div>`;
     const go = root.querySelector('#goNext');
-    if (go) go.onclick = () => celebrate(go, () => launchStep(d.next));
+    if (go) wireSlide(go.closest('.mh-slide'), go, () => launchStep(d.next));
     root.querySelectorAll('[data-to]').forEach(c => { c.onclick = () => T.goto(c.dataset.to); });
     if (V2.wireMustReadCard) V2.wireMustReadCard(root);
     // 講義口播卡：正在播就顯示集名、音條會跳
@@ -169,65 +170,172 @@
     if (d.settings && !d.settings.onboarded && !document.querySelector('#onboard')) openOnboarding(d, () => renderPath(root));
   }
 
-  /* 12-10 omer：「從這裡開始」是小長條；點下去先抖一下、撒一點彩花，再從長條展開成整頁、進讀講義。減少動態時直接進去。 */
-  function celebrate(el, then) {
-    if (el.dataset.busy) return;
-    if (V2.reducedMotion() || !Element.prototype.animate) return then();
-    el.dataset.busy = '1';
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* 不支援就算了 */ }
-    el.animate([
-      { transform: 'none' }, { transform: 'translateX(-5px) rotate(-1deg)' }, { transform: 'translateX(5px) rotate(1deg)' },
-      { transform: 'translateX(-3px) rotate(-.5deg)' }, { transform: 'translateX(2px)' }, { transform: 'none' }
-    ], { duration: 380, easing: 'cubic-bezier(.36,.07,.19,.97)' });
-    confetti(el);
-    setTimeout(() => unfold(el, () => { delete el.dataset.busy; then(); }), 320);
-  }
-  // 長條展開成整頁：一層跟長條同色的面板從長條的位置撐滿螢幕，新頁畫好後再淡出
-  function unfold(el, then) {
-    const r = el.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
-    const ov = document.createElement('div');
-    ov.className = 'm-unfold';
-    ov.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(ov);
-    const from = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px round 20px)`;
-    let done = false;
-    const finish = () => {
-      if (done) return; done = true;
-      then();
-      setTimeout(() => { const f = ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease', fill: 'forwards' }); f.onfinish = () => ov.remove(); setTimeout(() => ov.remove(), 600); }, 220);
+  /* 12-11 omer：「從這裡開始」改成滑動解鎖（只有手機版）。橘色按鈕在左、字在右；手指把按鈕往右滑，字跟著淡掉。
+     手感照 iPhone：超出兩端有阻力（橡皮筋）、放手時照甩的速度推算落點、彈簧帶一點回彈。
+     按鈕碰到右端的瞬間濺出大小不一的橘色水滴墨水，同一瞬間就換到這一節（新頁快速淡入，墨水飛在新頁上）。
+     只點一下：按鈕往右探一下再彈回，提示要用滑的。鍵盤 Enter、讀螢幕的點擊：自動滑過去。減少動態：放手或按下就直接進去。 */
+  function wireSlide(box, knob, go) {
+    if (!box) { knob.onclick = go; return; }
+    const tx = box.querySelector('.mh-slide-tx'), trail = box.querySelector('.mh-trail');
+    const PAD = 11, RM = () => V2.reducedMotion() || !Element.prototype.animate;
+    let x = 0, max = 0, raf = 0, busy = false, drag = null, lastDown = 0;
+    const measure = () => { max = Math.max(40, box.clientWidth - knob.offsetWidth - PAD * 2); };
+    const rubber = (d, dim) => (1 - 1 / (d * 0.55 / dim + 1)) * dim;   // iOS 的橡皮筋公式
+    const paint = lift => {
+      const p = Math.max(0, Math.min(1, x / max));
+      knob.style.transform = `translate3d(${x.toFixed(2)}px,0,0)${lift ? ' scale(1.06)' : ''}`;
+      tx.style.opacity = Math.max(0, 1 - p * 1.7).toFixed(3);
+      tx.style.transform = `translate3d(${(p * 10).toFixed(2)}px,0,0)`;
+      trail.style.width = `${knob.offsetWidth + Math.max(0, x)}px`;
     };
-    try {
-      const a = ov.animate([{ clipPath: from, WebkitClipPath: from }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', WebkitClipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-      a.onfinish = finish;
-    } catch (e) { /* 不支援 clip-path 動畫 */ }
-    setTimeout(finish, 600);
+    // 彈簧（質量 1，k 勁度、c 阻尼，速度 px/s）；wall＝右端是牆，碰到就觸發 onHit 並反彈
+    const spring = (to, v, k, c, onHit) => {
+      cancelAnimationFrame(raf);
+      let last = performance.now(), hit = false;
+      const step = now => {
+        const dt = Math.min(0.032, Math.max(0, (now - last) / 1000)); last = now;
+        for (let i = 0; i < 4; i++) {
+          const h = dt / 4;
+          v += (-k * (x - to) - c * v) * h; x += v * h;
+          if (onHit && x >= max - 0.5) {
+            x = max;
+            if (v > 0) v = -v * 0.32;
+            if (!hit) { hit = true; onHit(); }
+          }
+        }
+        paint(false);
+        if (Math.abs(v) < 6 && Math.abs(x - to) < 0.5) {
+          x = to; paint(false);
+          if (onHit && !hit) { hit = true; onHit(); }
+          return;
+        }
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const finish = () => {
+      if (RM()) return go();
+      try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) { /* 不支援就算了 */ }
+      inkSplash(knob);
+      if (V2.plainNav) V2.plainNav();   // 這次換頁不用 view transition：它會把畫面凍成截圖，墨水會被蓋淡
+      go();   // omer 12-11：濺出的同一瞬間就進下一頁，不能有延遲感；新頁快速淡入，墨水飛在新頁上
+    };
+    const complete = v => {
+      if (busy) return;
+      busy = true; box.classList.add('go');
+      if (RM()) { x = max; paint(false); return go(); }
+      spring(max, Math.max(v, 900), 420, 20, finish);
+    };
+    const nudge = () => { if (RM()) return complete(0); x = Math.max(0, x); spring(0, 760, 360, 17); };   // 減少動態：點一下就直接進去
+    const velocity = () => {
+      const now = performance.now(), s = drag.s.filter(o => now - o.t < 90);
+      if (s.length < 2) return 0;
+      const a = s[0], b = s[s.length - 1];
+      return b.t > a.t ? (b.x - a.x) / (b.t - a.t) : 0;   // px/ms
+    };
+    knob.addEventListener('pointerdown', e => {
+      if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      lastDown = performance.now();
+      measure(); cancelAnimationFrame(raf);
+      try { knob.setPointerCapture(e.pointerId); } catch (err) { /* 舊瀏覽器 */ }
+      drag = { id: e.pointerId, sx: e.clientX, x0: x, moved: 0, s: [{ t: lastDown, x }] };
+      knob.classList.add('grab'); paint(true);
+    });
+    knob.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const raw = drag.x0 + (e.clientX - drag.sx);
+      drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.sx));
+      if (raw >= max) {   // 一碰到右端就算數
+        const v = Math.max(velocity(), 0.6) * 1000;
+        drag = null; knob.classList.remove('grab');
+        try { knob.releasePointerCapture(e.pointerId); } catch (err) { /* 已放開 */ }
+        x = Math.min(x, max - 0.5);
+        return complete(v);
+      }
+      x = raw < 0 ? -rubber(-raw, 60) : raw;
+      const now = performance.now();
+      drag.s.push({ t: now, x });
+      if (drag.s.length > 12) drag.s.shift();
+      paint(true);
+    });
+    const up = (e, cancelled) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      lastDown = performance.now();   // 放手後瀏覽器會補一個 click，別當成鍵盤按的
+      const v = velocity(), moved = drag.moved;
+      drag = null; knob.classList.remove('grab');
+      if (!cancelled && moved < 6) { paint(false); return nudge(); }
+      const proj = x + v * 150;   // 照 iOS 的減速推算放手後會滑到哪（甩得越用力滑得越遠）
+      if (!cancelled && (proj > max * 0.6 || x > max * 0.8)) return complete(v * 1000);
+      if (RM()) { x = 0; return paint(false); }
+      spring(0, v * 1000, 330, 25);   // 沒過門檻：彈回左邊，帶一點回彈
+    };
+    knob.addEventListener('pointerup', e => up(e, false));
+    knob.addEventListener('pointercancel', e => up(e, true));
+    // 不是手指或滑鼠按的（鍵盤 Enter／空白鍵、讀螢幕）：自動滑過去
+    knob.addEventListener('click', () => {
+      if (busy || performance.now() - lastDown < 800) return;
+      measure(); complete(1500);
+    });
   }
-  function confetti(el) {
-    const r = el.getBoundingClientRect();
+  // 碰到右端的瞬間：從按鈕右緣濺出大小不一的橘色水滴墨水（水滴圓頭朝前、尖尾在後）。omer 12-11：中間不要大墨珠。
+  // 右邊是牆、螢幕也快到底，所以墨水多半往上、往下、往回濺，往右的只有短短幾滴。
+  // omer 12-11 要 3D、但不要光澤：每滴是霧面，左上稍亮、邊緣稍暗（沒有白色亮點），影子落在右下；
+  // 每滴有遠近：近的大、飛得遠、影子深，像往鏡頭飛；遠的小、淡、微微模糊。
+  let inkSeq = 0;
+  function inkSplash(knob) {
+    const r = knob.getBoundingClientRect();
+    const ox = r.right - 6, oy = r.top + r.height / 2;
     const layer = document.createElement('div');
-    layer.className = 'm-confetti';
+    layer.className = 'm-ink';
     layer.setAttribute('aria-hidden', 'true');
     document.body.appendChild(layer);
-    const cs = getComputedStyle(document.documentElement);
-    const acc = (cs.getPropertyValue('--m-acc') || '').trim() || '#F05A28';
-    const colors = [acc, '#F7A072', '#F2C94C', '#4FA37A', '#7FB7E6', '#E26D5A'];
-    const cx = r.left + r.width / 2, cy = r.top + r.height * 0.42;
-    for (let i = 0; i < 34; i++) {
-      const p = document.createElement('i');
-      const w = 5 + Math.random() * 5, h = Math.random() < .35 ? w : w * (1.6 + Math.random());
-      p.style.cssText = `left:${cx}px;top:${cy}px;width:${w}px;height:${h}px;background:${colors[i % colors.length]};border-radius:${Math.random() < .3 ? '50%' : '2px'}`;
-      layer.appendChild(p);
-      const ang = (Math.PI * 2 * i) / 34 + (Math.random() - .5) * .5;
-      const dist = 70 + Math.random() * Math.min(150, r.width * .55);
-      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * .75 - 40;
-      const rot = (Math.random() - .5) * 720;
-      p.animate([
-        { transform: 'translate(-50%,-50%) scale(.4) rotate(0)', opacity: 1 },
-        { transform: `translate(calc(-50% + ${dx * .8}px), calc(-50% + ${dy * .8}px)) scale(1) rotate(${rot * .6}deg)`, opacity: 1, offset: .55 },
-        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 90}px)) scale(.9) rotate(${rot}deg)`, opacity: 0 }
-      ], { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
+    const TONES = [['#F7895C', '#F26A36', '#C2410C'], ['#F47B4C', '#F05A28', '#B9370F'], ['#FF9466', '#FF7A45', '#C94A14'], ['#EE6C3E', '#E2491A', '#A8300C']];   // 霧面：亮面只比本色亮一點，不反光
+    const LX = -0.6, LY = -0.8;   // 光從左上來（螢幕座標）
+    const uid = `mi${++inkSeq}`;
+    // 一滴：外層只負責位置、大小、影子（不旋轉，影子才會一直落在右下）；裡面的 svg 轉向飛行方向，亮面跟著反算回左上
+    const drop = (k, th, tone) => {
+      const phi = th - Math.PI / 2;   // 水滴圓頭在下方，轉到飛行方向
+      const lx = LX * Math.cos(phi) + LY * Math.sin(phi), ly = -LX * Math.sin(phi) + LY * Math.cos(phi);
+      const fx = 10 + 4.6 * lx, fy = 18 + 4.6 * ly;
+      return `<svg viewBox="0 0 20 28" style="transform:rotate(${(phi * 180 / Math.PI).toFixed(1)}deg)"><defs><radialGradient id="${uid}g${k}" gradientUnits="userSpaceOnUse" cx="10" cy="16" r="13" fx="${fx.toFixed(2)}" fy="${fy.toFixed(2)}">
+        <stop offset="0" stop-color="${tone[0]}"/><stop offset=".42" stop-color="${tone[1]}"/><stop offset="1" stop-color="${tone[2]}"/></radialGradient></defs>
+        <path d="M10 0C10 0 20 12.5 20 18a10 10 0 0 1-20 0C0 12.5 10 0 10 0z" fill="url(#${uid}g${k})"/>
+</svg>`;
+    };
+    const N = 30, room = Math.max(12, window.innerWidth - ox - 4);
+    for (let i = 0; i < N; i++) {
+      const roll = Math.random();
+      const z = Math.random() * 2 - 1;   // 遠近：-1 最遠、1 最近
+      const depth = 1 / (1 - z * 0.42);   // 透視：近的放大
+      const w = (roll < .55 ? 5 + Math.random() * 5 : roll < .88 ? 10 + Math.random() * 6 : 17 + Math.random() * 7) * depth;
+      const h = w * 1.4;
+      const th = Math.PI + ((i / N) * 2 - 1) * 2.75 + (Math.random() - .5) * .3;   // 以「往回」為中心張開將近一整圈，只留往右一小角
+      let dist = (40 + Math.random() * 125) * depth * (w > 20 ? .7 : 1);
+      if (Math.cos(th) > 0) dist = Math.min(dist, room / Math.max(.2, Math.cos(th)), 60);
+      const dx = Math.cos(th) * dist, dy = Math.sin(th) * dist;
+      const g = (14 + Math.random() * 26) * depth;
+      const tone = TONES[i % TONES.length];
+      const sh = Math.max(0, z + 1);   // 越近影子越遠、越散
+      const d = document.createElement('i');
+      d.className = 'm-ink-drop';
+      d.style.cssText = `left:${ox - w / 2}px;top:${oy - h / 2}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;` +
+        `filter:drop-shadow(${(1 + sh * 1.6).toFixed(1)}px ${(2 + sh * 2.6).toFixed(1)}px ${(1.5 + sh * 2.2).toFixed(1)}px rgba(120,38,8,${(.22 + sh * .1).toFixed(2)}))${z < -.45 ? ' blur(.6px)' : ''};z-index:${Math.round((z + 1) * 10)}`;
+      d.innerHTML = drop(i, th, tone);
+      layer.appendChild(d);
+      const end = z > .55 ? 1.25 : 1;   // 最近的幾滴像衝向鏡頭，最後再放大一點
+      d.animate([
+        { transform: 'translate(0,0) scale(.25)', opacity: 1, easing: 'cubic-bezier(.12,.8,.3,1)' },
+        { transform: `translate(${dx * .9}px,${dy * .9}px) scale(.95)`, opacity: 1, offset: .3, easing: 'ease-out' },
+        { transform: `translate(${dx}px,${dy + g * .45}px) scale(${end})`, opacity: z < -.45 ? .85 : 1, offset: .68, easing: 'ease-in' },
+        { transform: `translate(${dx}px,${dy + g}px) scale(${(end * .85).toFixed(2)})`, opacity: 0 }
+      ], { duration: 720 + Math.random() * 320, fill: 'forwards' });
+      // 飛行時沿方向拉長，落定後變回圓滾滾（在旋轉過的 svg 上做，才會順著飛的方向）
+      const sv = d.firstElementChild, rot = sv.style.transform;
+      sv.animate([
+        { transform: `${rot} scale(1,1)` }, { transform: `${rot} scale(.9,1.5)`, offset: .3 }, { transform: `${rot} scale(1,1.05)`, offset: .66 }, { transform: `${rot} scale(1,1)` }
+      ], { duration: 650 + Math.random() * 200, easing: 'ease-out', fill: 'forwards' });
     }
-    setTimeout(() => layer.remove(), 1500);
+    setTimeout(() => layer.remove(), 1300);
   }
 
   /* ---------- 11-26 第一次開啟的 3 步引導：考試日期 → 每天可讀多久 → 怎麼用（用詞說明） ---------- */

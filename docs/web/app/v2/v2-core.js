@@ -272,6 +272,7 @@
   /* 換頁：View Transitions。舊畫面先停著，新頁資料準備好（最多等 450ms）才一起切換；
    * 被點的卡片當「共享元素」，直接變形成新頁的第一張卡，不再先放大色塊、內容後到。 */
   let navFrom = null;
+  let plainNext = false;   // 下一次換頁不用 view transition（手機滑動解鎖：墨水要飛在新頁上，不能被凍結成截圖）
   const NAV_SEL = '.rail-btn[data-view], [data-zoom], [data-go], [data-goto], .v19-tile, #goNext, #goOn, #chNext, #toDiag, .stile, [data-to]';
   document.addEventListener('click', e => {
     const el = e.target.closest && e.target.closest(NAV_SEL);
@@ -294,9 +295,10 @@
     currentView = name;
     const from = navFrom && Date.now() - navFrom.t < 800 ? navFrom : null;
     navFrom = null;
+    const plain = plainNext; plainNext = false;
     trackRender(name);
     const swap = () => { lastRender = null; const r = run(); window.scrollTo({ top: 0, behavior: 'instant' }); markRail(); return r; };
-    if (!document.startViewTransition || reducedMotion() || document.hidden) {
+    if (plain || !document.startViewTransition || reducedMotion() || document.hidden) {
       const r = swap();
       if (!reducedMotion() && Element.prototype.animate) document.getElementById('view').animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
       return r;
@@ -361,5 +363,6 @@
 
   // 12-10 手機首頁「從這裡開始」：先抖一下、撒彩花，再從這張卡展開成下一頁
   const markFrom = el => { if (el) navFrom = { el, t: Date.now(), rail: false }; };
-  Object.assign(V2, { isPhone, mFold, markFrom, TTS, sayBtn, SAY_ICON, I, refreshAI, aiOn, WB, wbLoad, passageHtml, enTok, wireTokens, translateBtn, wireTranslate, reducedMotion, quiet, vtSwap, SUBJ, spark, ring, greet, fmtDate, loopBar, MASTER_N, view: () => currentView });
+  const plainNav = () => { plainNext = true; navFrom = null; };
+  Object.assign(V2, { isPhone, mFold, markFrom, plainNav, TTS, sayBtn, SAY_ICON, I, refreshAI, aiOn, WB, wbLoad, passageHtml, enTok, wireTokens, translateBtn, wireTranslate, reducedMotion, quiet, vtSwap, SUBJ, spark, ring, greet, fmtDate, loopBar, MASTER_N, view: () => currentView });
 })();

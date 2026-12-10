@@ -1,10 +1,10 @@
 {
-  "build": "202612101640-d277fc",
-  "app_version": "3.12.7",
-  "built_at": "2026-12-10T16:40:17.295Z",
+  "build": "202612101734-ebb180",
+  "app_version": "3.12.8",
+  "built_at": "2026-12-10T17:34:58.238Z",
   "pack": {
     "file": "web/pack.bin",
-    "hash": "d277fc22ff7a7cca",
+    "hash": "ebb1805cb5d1bc15",
     "bytes": 1597290,
     "salt": "8M0VW7MT4CaviE0y/oRdQg==",
     "iter": 600000
