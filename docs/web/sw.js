@@ -1,4 +1,4 @@
-/* 考必過網頁版 202612091443-12a159 */
+/* 考必過網頁版 202612101538-057611 */
 self.__kbgMakeTrack = function () {
 var __kbgTrackMod = (() => {
   var __create = Object.create;
@@ -2514,7 +2514,7 @@ return __kbgTrackMod;
   var define_KBG_PRECACHE_default;
   var init_define_KBG_PRECACHE = __esm({
     "<define:__KBG_PRECACHE__>"() {
-      define_KBG_PRECACHE_default = ["app/actionBar.js", "app/app.css", "app/audio/narration/manifest.json", "app/brand/icon-180.png", "app/brand/icon-32.png", "app/brand/icon.svg", "app/core.js", "app/englishTokens.js", "app/enrich.js", "app/foldState.js", "app/healthcheck.js", "app/ia.js", "app/index.html", "app/legal/privacy.html", "app/legal/refund.html", "app/legal/terms.html", "app/pacing.js", "app/retention.js", "app/search.js", "app/sourceStatus.js", "app/teach.js", "app/ui.js", "app/v03.js", "app/v2/qr.js", "app/v2/stamps.js", "app/v2/v2-appendix.js", "app/v2/v2-boot.js", "app/v2/v2-chapter.js", "app/v2/v2-core.js", "app/v2/v2-home.js", "app/v2/v2-library.js", "app/v2/v2-member.js", "app/v2/v2-mloop.js", "app/v2/v2-mustread.js", "app/v2/v2-quiz.js", "app/v2/v2-result.js", "app/v2/v2-run.js", "app/v2/v2-shell.js", "app/v2/v2-topics.js", "app/v2/v2-track.js", "index.html", "manifest.webmanifest", "web/boot.js", "web/build.json", "web/icons/apple-touch-icon.png", "web/icons/icon-192.png", "web/icons/icon-512.png", "web/icons/icon-maskable-512.png", "web/pack.bin", "web/server-worker.js", "web/web.css"];
+      define_KBG_PRECACHE_default = ["app/actionBar.js", "app/app.css", "app/audio/narration/manifest.json", "app/brand/icon-180.png", "app/brand/icon-32.png", "app/brand/icon.svg", "app/core.js", "app/englishTokens.js", "app/enrich.js", "app/foldState.js", "app/healthcheck.js", "app/ia.js", "app/index.html", "app/legal/privacy.html", "app/legal/refund.html", "app/legal/terms.html", "app/m.css", "app/pacing.js", "app/retention.js", "app/search.js", "app/sourceStatus.js", "app/teach.js", "app/ui.js", "app/v03.js", "app/v2/qr.js", "app/v2/stamps.js", "app/v2/v2-appendix.js", "app/v2/v2-boot.js", "app/v2/v2-chapter.js", "app/v2/v2-core.js", "app/v2/v2-home.js", "app/v2/v2-library.js", "app/v2/v2-member.js", "app/v2/v2-mloop.js", "app/v2/v2-mustread.js", "app/v2/v2-quiz.js", "app/v2/v2-result.js", "app/v2/v2-run.js", "app/v2/v2-shell.js", "app/v2/v2-topics.js", "app/v2/v2-track.js", "index.html", "manifest.webmanifest", "web/boot.js", "web/build.json", "web/icons/apple-touch-icon.png", "web/icons/icon-192.png", "web/icons/icon-512.png", "web/icons/icon-maskable-512.png", "web/pack.bin", "web/server-worker.js", "web/web.css"];
     }
   });
 
@@ -2596,7 +2596,7 @@ return __kbgTrackMod;
   // src/sw.js
   init_define_KBG_PRECACHE();
   var idb = require_idb();
-  var BUILD = "202612091443-12a159";
+  var BUILD = "202612101538-057611";
   var PRECACHE = define_KBG_PRECACHE_default;
   var APP_CACHE = "kbg-app-" + BUILD;
   var AUDIO_CACHE = "kbg-audio";

@@ -12,7 +12,7 @@ html.kbg-standalone body { overscroll-behavior-y: none; }
 
 /* 第一次使用：通關密語 */
 #kbgLock { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
-  background: #F4F3EF; font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color: #17120F; }
+  background: #F2EDE3; font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color: #2A2826; }
 #kbgLock[hidden] { display: none; }
 #kbgLock form { width: min(100%, 360px); text-align: center; }
 #kbgLock img { width: 76px; height: 76px; border-radius: 18px; box-shadow: 0 6px 18px rgba(23, 18, 15, .12); }
@@ -20,9 +20,9 @@ html.kbg-standalone body { overscroll-behavior-y: none; }
 #kbgLock .lead { margin: 0 0 18px; color: #59636B; font-size: 15px; line-height: 1.6; }
 #kbgLock input { width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: 18px; text-align: center; letter-spacing: .06em;
   border: 1px solid #DCD8CF; border-radius: 14px; background: #fff; color: #17120F; outline: none; }
-#kbgLock input:focus { border-color: #F05A28; box-shadow: 0 0 0 3px rgba(240, 90, 40, .18); }
+#kbgLock input:focus { border-color: #3A5BA0; box-shadow: 0 0 0 3px rgba(58, 91, 160, .18); }
 #kbgLock .msg { min-height: 22px; margin: 10px 0 4px; color: #C8322B; font-size: 14px; }
-#kbgLock button { width: 100%; padding: 15px; font-size: 17px; font-weight: 700; color: #fff; background: #F05A28; border: 0; border-radius: 14px; }
+#kbgLock button { width: 100%; padding: 15px; font-size: 17px; font-weight: 700; color: #fff; background: #3A5BA0; border: 0; border-radius: 14px; }
 #kbgLock button:disabled { opacity: .6; }
 #kbgLock .tip { margin: 18px 0 0; padding: 12px 14px; font-size: 13px; line-height: 1.6; color: #59636B; text-align: left; background: rgba(255, 255, 255, .7); border-radius: 12px; }
 
@@ -30,7 +30,7 @@ html.kbg-standalone body { overscroll-behavior-y: none; }
 #kbgFatal { position: fixed; left: 16px; right: 16px; top: calc(16px + env(safe-area-inset-top)); z-index: 2147483001; padding: 16px 18px; border-radius: 16px;
   background: #fff; color: #17120F; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); font: 15px/1.6 system-ui, -apple-system, "PingFang TC", sans-serif; }
 #kbgFatal p { margin: 6px 0 12px; color: #59636B; word-break: break-word; }
-#kbgFatal button { padding: 10px 16px; font-weight: 700; color: #fff; background: #F05A28; border: 0; border-radius: 10px; }
+#kbgFatal button { padding: 10px 16px; font-weight: 700; color: #fff; background: #3A5BA0; border: 0; border-radius: 10px; }
 
 /* 有新版本 */
 #kbgUpdate { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 2147482000;

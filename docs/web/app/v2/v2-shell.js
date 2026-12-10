@@ -31,10 +31,11 @@
   T.setBrand = function (brand) {
     prevSetBrand(brand);
     const r = document.documentElement.style;
-    r.setProperty('--primary', '#F05A28');
-    r.setProperty('--primary-soft', 'rgba(240, 90, 40, .12)');
-    r.setProperty('--accent', '#F05A28');
-    r.setProperty('--accent-soft', 'rgba(240, 90, 40, .10)');
+    // 12-10：改成跟著 --o 走（電腦版 --o 就是 #F05A28，結果一樣；手機版換配色時舊畫面也跟著換）
+    r.setProperty('--primary', 'var(--o, #F05A28)');
+    r.setProperty('--primary-soft', 'var(--o-soft, rgba(240, 90, 40, .12))');
+    r.setProperty('--accent', 'var(--o, #F05A28)');
+    r.setProperty('--accent-soft', 'var(--o-soft, rgba(240, 90, 40, .10))');
   };
 
   /* ---------- 桌面版（Electron）：無邊框視窗，自己畫標題列 ---------- */

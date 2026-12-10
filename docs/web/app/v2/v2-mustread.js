@@ -107,12 +107,19 @@
   /* ---------- 12-09 口播：開車也能聽（app/audio/narration/*.mp3）----------
    * 播放器放在模組層，離開這一頁也會繼續播；Windows 媒體鍵／耳機按鍵可以暫停、下一集（Media Session）。
    * 只在 localStorage 記「每集聽到哪裡、聽完沒、播放速度」，不碰作答、排程、能力分與預估分數。 */
-  const NR = { audio: null, eps: [], subj: null, idx: -1, box: null, lastSave: 0 };
-  const LS_POS = 'tle_nr_pos', LS_DONE = 'tle_nr_done', LS_RATE = 'tle_nr_rate';
+  const NR = { audio: null, eps: [], subj: null, idx: -1, box: null, lastSave: 0, subs: new Set() };
+  const LS_POS = 'tle_nr_pos', LS_DONE = 'tle_nr_done', LS_RATE = 'tle_nr_rate', LS_LAST = 'tle_nr_last';
   const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 存不了就算了 */ } };
   const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const cur = () => NR.eps[NR.idx] || null;
+  // 12-10 換播放清單（某一科 ↔ 講義口播頁的全部集數）：正在播的那集對到新清單的位置，不重播
+  function nrUse(list, key) {
+    if (NR.subj === key && NR.eps.length === list.length) return;
+    const c = cur();
+    NR.eps = list; NR.subj = key; NR.idx = c ? list.findIndex(x => x.id === c.id) : -1;
+    if (NR.idx < 0 && NR.audio && !NR.audio.paused) NR.audio.pause();
+  }
   function nrAudio() {
     if (NR.audio) return NR.audio;
     // 一個普通的 <audio>，掛在 body 上（不在會被換掉的頁面區塊裡）：換頁、縮到背景、手機鎖螢幕都能繼續播
@@ -154,6 +161,7 @@
   function nrPlay(i) {
     const e = NR.eps[i]; if (!e) return;
     const a = nrAudio();
+    lsSet(LS_LAST, e.id);
     if (NR.idx !== i || !a.src || a.src.indexOf(e.src) < 0) {
       NR.idx = i; a.src = e.src;
       const pos = lsGet(LS_POS, {})[e.id] || 0;
@@ -169,8 +177,9 @@
   }
   function nrSkip(d) { const a = NR.audio; if (!a || !cur()) return; a.currentTime = Math.max(0, Math.min((a.duration || 0) - 0.5, a.currentTime + d)); nrSync(); }
   function nrSync(light) {
+    NR.subs.forEach(fn => { try { fn(light); } catch (x) { /* 畫面已換掉 */ } });
     const box = NR.box; if (!box || !box.isConnected) return;
-    const a = NR.audio, e = cur(), mine = e && e.subject === NR.subj;
+    const a = NR.audio, e = cur(), mine = !!(e && e.subject === box._subj);
     const playing = !!(a && mine && !a.paused && !a.ended);
     const t = a && mine ? a.currentTime : 0, dur = a && mine && isFinite(a.duration) ? a.duration : (e && mine ? e.sec : 0);
     const bar = box.querySelector('.nr-player');
@@ -185,7 +194,7 @@
     if (light) return;
     const done = lsGet(LS_DONE, {}), pos = lsGet(LS_POS, {});
     box.querySelectorAll('[data-nr]').forEach(b => {
-      const i = Number(b.dataset.nr), x = (box._eps || NR.eps)[i], on = mine && i === NR.idx;
+      const i = Number(b.dataset.nr), x = (box._eps || NR.eps)[i], on = mine && x && x.id === e.id;
       if (!x) return;
       b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false');
       const st = b.querySelector('.nr-st');
@@ -199,9 +208,9 @@
     const eps = ((d && d.episodes) || []).filter(e => e.subject === subj).sort((a, b) => a.n - b.n);
     if (!eps.length || !box.isConnected) return;
     // 同一科就沿用正在播的清單（離開再回來，播放不中斷）
-    if (NR.subj !== subj || NR.eps.length !== eps.length) { if (!(NR.audio && !NR.audio.paused)) { NR.eps = eps; NR.subj = subj; NR.idx = -1; } }
-    const list = NR.subj === subj ? NR.eps : eps;
-    box.hidden = false; NR.box = box; box._eps = list;
+    if (!(NR.audio && !NR.audio.paused)) nrUse(eps, subj);
+    const list = eps;
+    box.hidden = false; NR.box = box; box._eps = list; box._subj = subj;
     box.innerHTML = `<div class="nr-head"><div><span class="v2-label">口播・開車、通勤也能聽</span><h2 id="nrT" class="v2-h2">用聽的把這一科的重點記住</h2>
         <p class="v2-sub">兩位主持人一問一答、每段一個口訣，內容和下面的必讀一致。一集聽完會自動接下一集。</p></div></div>
       <ol class="nr-list">${list.map((e, i) => `<li><button type="button" class="nr-ep" data-nr="${i}">
@@ -221,10 +230,10 @@
       <p class="disclaim">口訣是幫助記憶的說法，不是法條原文；有出入時以必讀內容和官方答案為準。</p>`;
     box.querySelectorAll('[data-nr]').forEach(b => { b.onclick = () => {
       const i = Number(b.dataset.nr);
-      if (NR.subj !== subj) { if (NR.audio) NR.audio.pause(); NR.eps = eps; NR.subj = subj; NR.idx = -1; }
+      nrUse(eps, subj);
       if (i === NR.idx && NR.audio && !NR.audio.paused) NR.audio.pause(); else nrPlay(i);
     }; });
-    box.querySelector('#nrPlay').onclick = () => { const a = NR.audio; if (!a || !cur()) return nrPlay(0); if (a.paused) nrPlay(NR.idx); else a.pause(); };
+    box.querySelector('#nrPlay').onclick = () => { const a = NR.audio; nrUse(eps, subj); if (!a || !cur()) return nrPlay(0); if (a.paused) nrPlay(NR.idx); else a.pause(); };
     box.querySelector('#nrBack').onclick = () => nrSkip(-15);
     box.querySelector('#nrFwd').onclick = () => nrSkip(15);
     const seek = box.querySelector('#nrSeek');
@@ -234,5 +243,193 @@
     nrSync();
   }
 
-  Object.assign(V2, { mustReadCard, wireMustReadCard, renderMustRead });
+  /* ---------- 12-10 講義口播（手機首頁「講義口播」卡點進來）----------
+   * 像聽音樂：每集一張卡，上面是名字；正在播的那張展開成播放器（進度、倒退／快轉 15 秒、速度）。
+   * 點卡片本身會從下面彈出這一集的重點和口訣（資料在 manifest.json 每集的 notes，由口播那邊維護）。
+   * 用同一個播放器（NR），換頁、鎖螢幕都繼續播；不碰作答、排程與分數。
+   * omer 12-10：口播不分季，所有集數都在這一個入口（照科目分組，上面有科目快捷鍵）。 */
+  const SUBJ_ORDER = ['law', 'practice', 'resources', 'english', 'japanese'];
+  const RATES = [1, 1.25, 1.5];
+  const AU = { eps: [], subjects: [] };
+  async function auLoad() {
+    const d = await api('GET', '/api/narration');
+    const all = ((d && d.episodes) || []).slice();
+    const subjects = [];
+    all.forEach(e => { if (!subjects.find(x => x.id === e.subject)) subjects.push({ id: e.subject, title: e.subject_title || e.subject }); });
+    subjects.sort((a, b) => (SUBJ_ORDER.indexOf(a.id) + 99) % 99 - (SUBJ_ORDER.indexOf(b.id) + 99) % 99);
+    AU.subjects = subjects;
+    AU.eps = subjects.flatMap(sj => all.filter(e => e.subject === sj.id).sort((a, b) => a.n - b.n));
+    return AU;
+  }
+  const mins = sec => Math.max(1, Math.round((sec || 0) / 60));
+  const auPlaying = () => !!(NR.audio && cur() && !NR.audio.paused && !NR.audio.ended);
+  function auToggle(id) {
+    nrUse(AU.eps, '*');
+    const i = AU.eps.findIndex(x => x.id === id);
+    if (i < 0) return;
+    if (i === NR.idx && auPlaying()) NR.audio.pause(); else nrPlay(i);
+  }
+  function auStatus(e) {
+    const pos = lsGet(LS_POS, {})[e.id], done = lsGet(LS_DONE, {})[e.id];
+    if (done) return '聽完了';
+    if (pos > 10) return `聽到 ${fmt(pos)}`;
+    return `${mins(e.sec)} 分鐘`;
+  }
+  async function renderAudio(root) {
+    try { await auLoad(); } catch (e) { root.innerHTML = `<div class="v2-wrap"><div class="g-card"><p>載入失敗：${esc(e.message)}</p></div></div>`; return; }
+    const I = V2.I || {};
+    const total = AU.eps.reduce((a, e) => a + (e.sec || 0), 0);
+    const art = e => `<span class="au-art s-${esc(e.subject)}" aria-hidden="true"><b class="num">${e.n}</b></span>`;
+    const card = e => `<li class="au-ep" data-id="${esc(e.id)}">
+        <button type="button" class="au-main" data-open="${esc(e.id)}" aria-label="${esc(e.title)}：看重點和口訣">
+          ${art(e)}<span class="au-tx"><b>${esc(e.title)}</b><small class="au-st">${esc(auStatus(e))}</small></span>
+        </button>
+        <button type="button" class="au-pp" data-pp="${esc(e.id)}" aria-label="播放 ${esc(e.title)}">${I.play || '▶'}</button>
+        <div class="au-ctl" hidden>
+          <input type="range" class="au-seek" min="0" max="1" step="1" value="0" aria-label="${esc(e.title)} 播放進度">
+          <div class="au-times num"><span class="au-t">0:00</span><span class="au-d">${fmt(e.sec)}</span></div>
+          <div class="au-btns">
+            <button type="button" class="au-rate" aria-label="播放速度">1×</button>
+            <button type="button" class="au-ic" data-skip="-15" aria-label="倒退 15 秒">${I.back15 || '−15'}</button>
+            <button type="button" class="au-big" data-pp="${esc(e.id)}" aria-label="暫停">${I.pause || 'Ⅱ'}</button>
+            <button type="button" class="au-ic" data-skip="15" aria-label="快轉 15 秒">${I.fwd15 || '+15'}</button>
+            <button type="button" class="au-rate au-info" data-open="${esc(e.id)}" aria-label="看這一集的重點和口訣">重點</button>
+          </div>
+        </div>
+      </li>`;
+    root.innerHTML = `<div class="v2-wrap au">
+      <div class="v2-head m-back au-head">
+        <button type="button" class="m-icon-btn" id="auBack" aria-label="回今天">${(I.chev || '‹').replace('<svg', '<svg style="transform:scaleX(-1)"')}</button>
+        <div><h1 class="v2-h1">講義口播</h1><p class="au-sum">${AU.eps.length} 集・約 ${mins(total)} 分鐘・點卡片看重點口訣</p></div>
+      </div>
+      ${AU.subjects.length > 1 ? `<nav class="au-jump" aria-label="跳到科目">${AU.subjects.map(sj => `<button type="button" data-jump="${esc(sj.id)}">${esc(String(sj.title).replace(/^領隊/, ''))}</button>`).join('')}</nav>` : ''}
+      ${AU.subjects.map(sj => {
+        const list = AU.eps.filter(e => e.subject === sj.id);
+        return `<section class="au-grp" id="au-${esc(sj.id)}" aria-label="${esc(sj.title)}"><h2 class="au-h">${esc(sj.title)}<small>${list.length} 集</small></h2><ol class="au-list">${list.map(card).join('')}</ol></section>`;
+      }).join('')}
+      <p class="disclaim">口訣是幫助記憶的自編說法，不是法條原文；有出入時以必讀內容和官方答案為準。</p>
+    </div>`;
+    const wrap = root.querySelector('.au');
+    root.querySelector('#auBack').onclick = () => T.goto('dashboard');
+    wrap.addEventListener('click', ev => {
+      const jp = ev.target.closest('[data-jump]');
+      if (jp) { const g = wrap.querySelector('#au-' + CSS.escape(jp.dataset.jump)); if (g) g.scrollIntoView({ behavior: V2.reducedMotion() ? 'auto' : 'smooth', block: 'start' }); return; }
+      const pp = ev.target.closest('[data-pp]'); if (pp) return auToggle(pp.dataset.pp);
+      const op = ev.target.closest('[data-open]'); if (op) return openNotes(op.dataset.open, op.closest('.au-ep'));
+      const sk = ev.target.closest('[data-skip]'); if (sk) return nrSkip(Number(sk.dataset.skip));
+      const rt = ev.target.closest('.au-rate');
+      if (rt) { const r = lsGet(LS_RATE, 1); const nx = RATES[(RATES.indexOf(r) + 1) % RATES.length]; lsSet(LS_RATE, nx); if (NR.audio) NR.audio.playbackRate = nx; return auSync(); }
+    });
+    wrap.querySelectorAll('.au-seek').forEach(sk => {
+      sk.oninput = () => { const li = sk.closest('.au-ep'); const t = li.querySelector('.au-t'); if (t) t.textContent = fmt(Number(sk.value)); sk.style.setProperty('--p', sk.max > 0 ? (Number(sk.value) / Number(sk.max)).toFixed(4) : 0); };
+      sk.onchange = () => { if (NR.audio && cur()) { NR.audio.currentTime = Number(sk.value); nrSync(); } };
+    });
+    let openId = null;
+    function auSync(light) {
+      if (!wrap.isConnected) { NR.subs.delete(auSync); return; }
+      const e = cur(), a = NR.audio, playing = auPlaying();
+      const id = e ? e.id : null;
+      if (!light || id !== openId) {
+        openId = id;
+        wrap.querySelectorAll('.au-ep').forEach(li => {
+          const on = li.dataset.id === id;
+          li.classList.toggle('on', on);
+          const ctl = li.querySelector('.au-ctl'); if (ctl) ctl.hidden = !on;
+          const st = li.querySelector('.au-st'); const x = AU.eps.find(y => y.id === li.dataset.id);
+          if (st && x && !on) st.textContent = auStatus(x);
+        });
+      }
+      wrap.querySelectorAll('.au-ep').forEach(li => {
+        const on = li.dataset.id === id;
+        li.classList.toggle('playing', on && playing);
+        const pp = li.querySelector('.au-pp');
+        if (pp) { pp.innerHTML = on && playing ? (I.pause || 'Ⅱ') : (I.play || '▶'); pp.setAttribute('aria-label', `${on && playing ? '暫停' : '播放'} ${li.querySelector('.au-tx b').textContent}`); }
+      });
+      const li = id && wrap.querySelector(`.au-ep[data-id="${CSS.escape(id)}"]`);
+      if (!li || !a) return;
+      const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : (e.sec || 0);
+      const big = li.querySelector('.au-big'); if (big) { big.innerHTML = playing ? (I.pause || 'Ⅱ') : (I.play || '▶'); big.setAttribute('aria-label', playing ? '暫停' : '播放'); }
+      const sk = li.querySelector('.au-seek');
+      if (sk && !sk.matches(':active')) { sk.max = String(Math.max(1, Math.round(dur))); sk.value = String(Math.round(a.currentTime)); sk.style.setProperty('--p', dur ? (a.currentTime / dur).toFixed(4) : 0); }
+      const t = li.querySelector('.au-t'); if (t && !(sk && sk.matches(':active'))) t.textContent = fmt(a.currentTime);
+      const dd = li.querySelector('.au-d'); if (dd) dd.textContent = '-' + fmt(Math.max(0, dur - a.currentTime));
+      const st = li.querySelector('.au-st'); if (st) st.textContent = playing ? '播放中' : '已暫停';
+      const rt = li.querySelector('.au-rate'); if (rt) rt.textContent = lsGet(LS_RATE, 1) + '×';
+      syncSheet();
+    }
+    NR.subs.add(auSync);
+    auSync();
+  }
+
+  // 底部彈出：這一集的重點和口訣
+  let sheetId = null;
+  function syncSheet() {
+    const sh = document.getElementById('auSheet'); if (!sh || !sheetId) return;
+    const I = V2.I || {};
+    const on = cur() && cur().id === sheetId && auPlaying();
+    const b = sh.querySelector('.au-sh-play');
+    if (b && b.dataset.on !== String(on)) { b.dataset.on = String(on); b.innerHTML = `${on ? (I.pause || 'Ⅱ') : (I.play || '▶')}<span>${on ? '暫停' : (lsGet(LS_POS, {})[sheetId] > 10 ? '繼續聽這一集' : '播放這一集')}</span>`; }
+  }
+  function openNotes(id, fromEl) {
+    const e = AU.eps.find(x => x.id === id); if (!e) return;
+    const I = V2.I || {};
+    closeNotes(true);
+    sheetId = id;
+    const notes = Array.isArray(e.notes) ? e.notes.filter(n => n && (n.point || n.mnemonic)) : [];
+    const bg = document.createElement('div'); bg.className = 'au-bg'; bg.id = 'auBg';
+    const sh = document.createElement('section');
+    sh.className = 'au-sheet'; sh.id = 'auSheet';
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'auShT');
+    sh.innerHTML = `<div class="au-grab" aria-hidden="true"></div>
+      <header class="au-sh-h"><span class="au-art s-${esc(e.subject)}" aria-hidden="true"><b class="num">${e.n}</b></span>
+        <div><small>${esc(e.subject_title || '')}・第 ${e.n} 集・${mins(e.sec)} 分鐘</small><h2 id="auShT">${esc(e.title)}</h2></div>
+        <button type="button" class="m-icon-btn au-x" aria-label="關閉">${I.x || '×'}</button></header>
+      <button type="button" class="v2-btn go au-sh-play" data-on=""></button>
+      <div class="au-sh-b">
+        ${notes.length ? `<ol class="au-notes">${notes.map(n => `<li>${n.point ? `<p>${esc(n.point)}</p>` : ''}${n.mnemonic ? `<p class="au-mn"><em>口訣</em><span>${esc(n.mnemonic)}</span></p>` : ''}</li>`).join('')}</ol>`
+          : `<p class="au-empty">這一集講：${esc(e.covers || e.title)}。<br>重點整理還在準備，先用聽的。</p>`}
+        <p class="disclaim">口訣是自編的記憶輔助，不是法條原文。</p>
+      </div>`;
+    document.body.append(bg, sh);
+    document.body.classList.add('au-lock');
+    syncSheet();
+    const close = () => closeNotes();
+    bg.onclick = close;
+    sh.querySelector('.au-x').onclick = close;
+    sh.querySelector('.au-sh-play').onclick = () => auToggle(id);
+    sh._ret = fromEl && fromEl.querySelector ? fromEl.querySelector('.au-main') : null;
+    sh._key = ev => { if (ev.key === 'Escape') { sh._kb = true; close(); } };
+    document.addEventListener('keydown', sh._key);
+    // 往下拖可以關（手機習慣）
+    let y0 = null, dy = 0;
+    const grab = sh.querySelector('.au-sh-h');
+    sh.addEventListener('touchstart', ev => { if (sh.querySelector('.au-sh-b').scrollTop > 0 && !grab.contains(ev.target)) return; y0 = ev.touches[0].clientY; dy = 0; sh.style.transition = 'none'; }, { passive: true });
+    sh.addEventListener('touchmove', ev => { if (y0 == null) return; dy = Math.max(0, ev.touches[0].clientY - y0); sh.style.transform = `translateY(${dy}px)`; }, { passive: true });
+    sh.addEventListener('touchend', () => { if (y0 == null) return; sh.style.transition = ''; sh.style.transform = ''; y0 = null; if (dy > 90) close(); });
+    sh.tabIndex = -1;
+    requestAnimationFrame(() => { bg.classList.add('in'); sh.classList.add('in'); sh.focus({ preventScroll: true }); });
+  }
+  function closeNotes(now) {
+    const sh = document.getElementById('auSheet'), bg = document.getElementById('auBg');
+    if (!sh) return;
+    sheetId = null;
+    document.removeEventListener('keydown', sh._key);
+    document.body.classList.remove('au-lock');
+    const ret = sh._ret;
+    const done = () => { sh.remove(); if (bg) bg.remove(); };
+    if (now || V2.reducedMotion()) done();
+    else { sh.classList.remove('in'); if (bg) bg.classList.remove('in'); setTimeout(done, 260); }
+    if (sh._kb && ret && ret.isConnected) ret.focus({ preventScroll: true });   // 用鍵盤關才把焦點還回去（手指點的不留框）
+  }
+  // 換頁時把彈出卡收掉
+  window.addEventListener('popstate', () => closeNotes(true));
+
+  // 首頁卡片：正在播就顯示集名和跳動的音條
+  function audioNow() {
+    const e = cur();
+    return e ? { id: e.id, title: e.title, playing: auPlaying() } : null;
+  }
+  function onAudio(fn) { NR.subs.add(fn); return () => NR.subs.delete(fn); }
+
+  Object.assign(V2, { mustReadCard, wireMustReadCard, renderMustRead, renderAudio, closeNotes, audioNow, onAudio });
 })();

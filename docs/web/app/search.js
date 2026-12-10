@@ -9,6 +9,8 @@
 'use strict';
 (function () {
   if (!window.T || typeof window.T.api !== 'function') return;
+  // 12-10 omer 要求：手機（觸控、寬度 640 以下）整個不要搜尋面板；電腦版照舊用 Ctrl+K
+  if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches && window.matchMedia('(pointer: coarse)').matches) return;
 
   var DEBOUNCE_MS = 150;
   var MATCH_LABEL = {

@@ -166,6 +166,12 @@
         <div class="switch-row"><span>考法<br><small class="v2-sub">${mockMode === 'split' ? '週一實務、週二法規、週三觀光資源、週四英語；哪天沒考就順延' : '週一一次考完四科（約 4 小時 20 分），這週內考完都算'}</small></span><div class="seg" role="group" aria-label="每週模擬考的考法"><button type="button" data-mm="split" class="${mockMode === 'split' ? 'on' : ''}" aria-pressed="${mockMode === 'split'}">分四天考</button><button type="button" data-mm="once" class="${mockMode === 'once' ? 'on' : ''}" aria-pressed="${mockMode === 'once'}">一次考完</button></div></div>
         ${mocks.length ? mocks.map(m => `<div class="switch-row"><span>${esc((m.at || '').slice(0, 10))}・${esc((m.subjects || Object.keys(m.by_subject || {})).map(x => SUBJ[x] || x).join('、'))}</span><b class="num">${esc(String(m.total !== undefined ? m.total : ''))}</b></div>`).join('') : `<p class="v2-sub">還沒做過模擬考。${mockMode === 'split' ? '今日路徑每天排一科，四天考完。' : '每週一今日路徑會排一場，這週內考完都算。'}</p>`}</section>
     </div>`;
+    // 12-10 手機版：右上角放「設定」（底部列不再有齒輪），次要的統計收起來
+    if (V2.isPhone && V2.isPhone()) {
+      const hd = root.querySelector('.v2-head');
+      if (hd) { const gb = document.createElement('button'); gb.type = 'button'; gb.className = 'm-icon-btn'; gb.id = 'mSet'; gb.setAttribute('aria-label', '設定'); gb.innerHTML = I.gear; gb.onclick = () => T.goto('settings19'); hd.appendChild(gb); }
+      V2.mFold(root, ['章節地圖', '預估準不準', '隔天還記得多少']);
+    }
     root.querySelector('#toDiag').onclick = () => T.goto('diagnose');
     root.querySelectorAll('[data-dm]').forEach(b => { b.onclick = async () => { try { await api('POST', '/api/path/settings', { daily_minutes: Number(b.dataset.dm) }); T.toast('已改成每天 ' + b.textContent + '，今日路徑會照這個排'); } catch (e) { T.toast(e.message, 'err'); } renderProgress(root); }; });
     root.querySelectorAll('[data-mm]').forEach(b => { b.onclick = async () => { if (b.classList.contains('on')) return; try { await api('POST', '/api/path/settings', { mock_mode: b.dataset.mm }); T.toast(b.dataset.mm === 'split' ? '改成分四天考' : '改成一次考完'); vtSwap(() => renderProgress(root)); } catch (e) { T.toast(e.message, 'err'); } }; });

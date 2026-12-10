@@ -31,8 +31,40 @@
     globe: `<svg viewBox="0 0 24 24" ${P}><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,
     pen: `<svg viewBox="0 0 24 24" ${P}><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>`,
     cards: `<svg viewBox="0 0 24 24" ${P}><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>`,
-    spark: `<svg viewBox="0 0 24 24" ${P}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>`
+    spark: `<svg viewBox="0 0 24 24" ${P}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>`,
+    // 12-10 手機版底部列：一看就懂的圖示（今天＝家、講義＝打開的書、題庫＝清單打勾、我的＝人）
+    home: `<svg viewBox="0 0 24 24" ${P}><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg>`,
+    open: `<svg viewBox="0 0 24 24" ${P}><path d="M12 6.5C10.3 5 7.8 4.3 3.5 4.5v14c4.3-.2 6.8.5 8.5 2 1.7-1.5 4.2-2.2 8.5-2v-14c-4.3-.2-6.8.5-8.5 2z"/><path d="M12 6.5v14"/></svg>`,
+    quiz: `<svg viewBox="0 0 24 24" ${P}><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="m8 9 1.6 1.6L12.5 7.7M8 15.5l1.6 1.6 2.9-2.9M14.5 9.5h2M14.5 16h2"/></svg>`,
+    user: `<svg viewBox="0 0 24 24" ${P}><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg>`,
+    chev: `<svg viewBox="0 0 24 24" ${P}><path d="m9 5 7 7-7 7"/></svg>`,
+    // 12-10 講義口播：耳機、播放、暫停、倒退／快轉 15 秒
+    phones: `<svg viewBox="0 0 24 24" ${P}><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>`,
+    play: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>`,
+    pause: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>`,
+    back15: `<svg viewBox="0 0 24 24" ${P}><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v3.7h3.7"/><text x="12" y="15.2" text-anchor="middle" font-size="7.2" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,system-ui,sans-serif">15</text></svg>`,
+    fwd15: `<svg viewBox="0 0 24 24" ${P}><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.5v3.7h-3.7"/><text x="12" y="15.2" text-anchor="middle" font-size="7.2" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,system-ui,sans-serif">15</text></svg>`
   };
+  /* 12-10 手機版（iPhone 主畫面 App、寬度 640 以下）：版面另走手機設計；電腦版不受影響 */
+  const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
+  // 手機版：把次要的卡片收成一行，點了才展開（標題照原本的 h2，內容一字不改）
+  function mFold(root, titles) {
+    if (!isPhone() || !root) return;
+    root.querySelectorAll('section').forEach(sec => {
+      const h = sec.querySelector('h2');
+      if (!h || !titles.some(t => h.textContent.trim().startsWith(t))) return;
+      const det = document.createElement('details');
+      det.className = 'm-fold';
+      const sum = document.createElement('summary');
+      sum.innerHTML = `<span>${esc(h.textContent.trim())}</span>${I.chev}`;
+      const body = document.createElement('div');
+      body.className = 'm-fold-b';
+      h.remove();
+      [...sec.childNodes].forEach(n => body.appendChild(n));
+      det.append(sum, body);
+      sec.replaceWith(det);
+    });
+  }
 
   /* ---------- 模擬考交卷後：改顯示新版成績頁，按「繼續」回到今日路徑 ---------- */
   const rawApi = T.api.bind(T);
@@ -170,37 +202,50 @@
   }
 
   /* ================= 直立圖示列 ================= */
+  // short／mIcon：手機底部列用的短名稱與圖示（順序照手機版：今天、講義、題庫、單詞、我的）
   const RAIL = [
-    { key: 'path', view: 'dashboard', label: '今日路徑', icon: 'path' },
-    { key: 'library', view: 'v2-library', label: '講義庫', icon: 'cards' },
-    { key: 'progress', view: 'v2-progress', label: '我的進度', icon: 'chart' },
-    { key: 'wordbook', view: 'wordbook', label: '單詞本', icon: 'word' },
-    { key: 'appendix', view: 'v2-appendix', label: '附錄', icon: 'book' }
+    { key: 'path', view: 'dashboard', label: '今日路徑', icon: 'path', short: '今天', mIcon: 'home', m: 1 },
+    { key: 'library', view: 'v2-library', label: '講義庫', icon: 'cards', short: '講義', mIcon: 'open', m: 2 },
+    { key: 'progress', view: 'v2-progress', label: '我的進度', icon: 'chart', short: '我的', mIcon: 'user', m: 5 },
+    { key: 'wordbook', view: 'wordbook', label: '單詞本', icon: 'word', short: '單詞', mIcon: 'word', m: 4 },
+    { key: 'appendix', view: 'v2-appendix', label: '附錄', icon: 'book', short: '題庫', mIcon: 'quiz', m: 3 }
   ];
-  const RAIL_OF = { 'v2-wbtrain': 'wordbook', 'v2-library': 'library', dashboard: 'path', 'v2-run': 'path', 'v2-chapter': 'path', 'v2-mock-result': 'path', 'v2-mustread': 'path', 'v2-topic': 'library', mock: 'path', 'v2-progress': 'progress', diagnose: 'progress', wordbook: 'wordbook', settings19: 'settings' };
+  const RAIL_OF = { 'v2-wbtrain': 'wordbook', 'v2-library': 'library', dashboard: 'path', 'v2-run': 'path', 'v2-chapter': 'path', 'v2-mock-result': 'path', 'v2-mustread': 'path', 'v2-audio': 'path', 'v2-topic': 'library', mock: 'path', 'v2-progress': 'progress', diagnose: 'progress', wordbook: 'wordbook', settings19: 'settings' };
   let currentView = 'dashboard';
 
   window.buildNav = function () {
     const nav = document.getElementById('nav');
     nav.className = 'nav v2-rail';
     nav.setAttribute('aria-label', '主選單');
-    const btn = it => `<button type="button" class="rail-btn" data-rail="${it.key}" data-view="${it.view}" title="${esc(it.label)}" aria-label="${esc(it.label)}">${I[it.icon]}<span class="lbl">${esc(it.label)}</span></button>`;
-    nav.innerHTML =
+    // 手機版：五個鍵、圖示下面寫字；放大鏡（搜尋面板）12-10 omer 要求刪掉，設定改從「我的」右上角進
+    const phone = isPhone();
+    nav.classList.toggle('m-tabs', phone);
+    const btn = it => phone
+      ? `<button type="button" class="rail-btn" data-rail="${it.key}" data-view="${it.view}" aria-label="${esc(it.short)}">${I[it.mIcon]}<span class="lbl-s" aria-hidden="true">${esc(it.short)}</span></button>`
+      : `<button type="button" class="rail-btn" data-rail="${it.key}" data-view="${it.view}" title="${esc(it.label)}" aria-label="${esc(it.label)}">${I[it.icon]}<span class="lbl">${esc(it.label)}</span></button>`;
+    nav.innerHTML = phone ? RAIL.slice().sort((a, b) => a.m - b.m).map(btn).join('') :
       `<button type="button" class="rail-btn rail-brand" id="railToggle" aria-expanded="${prefs.rail ? 'true' : 'false'}" aria-label="展開或收合選單"><span class="mark logo"><img src="/app/brand/icon.svg" alt=""></span><span class="lbl"><b>考必過</b><small>116 外語領隊（英語）</small></span></button>`
       + RAIL.map(btn).join('')
       + `<span class="rail-sep"></span>`
       + `<button type="button" class="rail-btn" id="railSearch" title="搜尋（Ctrl+K）" aria-label="搜尋">${I.search}<span class="lbl">搜尋</span></button>`
       + `<button type="button" class="rail-btn" data-rail="settings" data-view="settings19" title="設定" aria-label="設定">${I.gear}<span class="lbl">設定</span></button>`;
-    nav.querySelector('#railToggle').onclick = () => {
+    nav.dataset.phone = phone ? '1' : '';
+    const tg = nav.querySelector('#railToggle');
+    if (tg) tg.onclick = () => {
       prefs.rail = !prefs.rail; savePrefs(); applyPrefs();
-      nav.querySelector('#railToggle').setAttribute('aria-expanded', prefs.rail ? 'true' : 'false');
+      tg.setAttribute('aria-expanded', prefs.rail ? 'true' : 'false');
     };
-    nav.querySelector('#railSearch').onclick = () => { const b = document.querySelector('.cm-open-btn'); if (b) b.click(); };
+    const rs = nav.querySelector('#railSearch');
+    if (rs) rs.onclick = () => { const b = document.querySelector('.cm-open-btn'); if (b) b.click(); };
     nav.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => T.goto(b.dataset.view); });
     markRail();
   };
+  // 手機版專心模式：上課、作答、模擬考時收起底部列（每個畫面自己有關閉鈕）
+  const FOCUS = ['v2-run', 'v2-chapter', 'v2-mloop-read', 'v2-mloop-mock', 'v2-wbtrain'];
   function markRail() {
-    const key = RAIL_OF[currentView] || 'appendix';
+    document.body.classList.toggle('m-focus', FOCUS.includes(currentView));
+    let key = RAIL_OF[currentView] || 'appendix';
+    if (key === 'settings' && isPhone()) key = 'progress';
     let activeBtn = null;
     document.querySelectorAll('.v2-rail [data-rail]').forEach(b => {
       const on = b.dataset.rail === key;
@@ -221,7 +266,9 @@
       } else ind.style.opacity = '0';
     }
   }
-  window.addEventListener('resize', () => markRail());
+  // 轉向或視窗跨過 640px：底部列換成對應的樣子
+  let lastPhone = isPhone();
+  window.addEventListener('resize', () => { const ph = isPhone(); if (ph !== lastPhone) { lastPhone = ph; if (window.buildNav) window.buildNav(); } markRail(); });
   /* 換頁：View Transitions。舊畫面先停著，新頁資料準備好（最多等 450ms）才一起切換；
    * 被點的卡片當「共享元素」，直接變形成新頁的第一張卡，不再先放大色塊、內容後到。 */
   let navFrom = null;
@@ -312,5 +359,7 @@
     }).join('')}${extraLabel ? `<li class="extra">${esc(extraLabel)}</li>` : ''}</ol>`;
   }
 
-  Object.assign(V2, { TTS, sayBtn, SAY_ICON, I, refreshAI, aiOn, WB, wbLoad, passageHtml, enTok, wireTokens, translateBtn, wireTranslate, reducedMotion, quiet, vtSwap, SUBJ, spark, ring, greet, fmtDate, loopBar, MASTER_N, view: () => currentView });
+  // 12-10 手機首頁「從這裡開始」：先抖一下、撒彩花，再從這張卡展開成下一頁
+  const markFrom = el => { if (el) navFrom = { el, t: Date.now(), rail: false }; };
+  Object.assign(V2, { isPhone, mFold, markFrom, TTS, sayBtn, SAY_ICON, I, refreshAI, aiOn, WB, wbLoad, passageHtml, enTok, wireTokens, translateBtn, wireTranslate, reducedMotion, quiet, vtSwap, SUBJ, spark, ring, greet, fmtDate, loopBar, MASTER_N, view: () => currentView });
 })();

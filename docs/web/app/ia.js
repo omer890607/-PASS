@@ -500,7 +500,7 @@
         </div>
         <input type="file" id="importFile" accept=".zip,application/zip" style="display:none">
       </div>
-      <div class="card" style="margin-top:14px">
+      <div class="card" style="margin-top:14px" id="devCard">
         <div class="v19-item" style="border:0;padding:0"><div><div class="t">顯示進階工具</div><div class="s">自動駕駛、變體題庫、打包更新、驗證、稽核、紀錄匯出等低頻功能</div></div>
           <label class="v19-switch"><input type="checkbox" id="prefDev" ${PREFS.dev ? 'checked' : ''}><span></span></label></div>
         <div id="devBox" style="margin-top:14px;${PREFS.dev ? '' : 'display:none'}"><div class="v19-grid">${DEV_CARDS.filter(c => V[c.goto]).map(c => tile({ goto: c.goto, icon: 'layers', title: c.title, desc: esc(c.desc) })).join('')}</div></div>
@@ -533,6 +533,14 @@
         <div class="v19-note" id="copyMailMsg" style="margin:8px 0 0" aria-live="polite"></div>
       </div>` : ''}
       ${!PREFS.dev && V.about ? `<p class="v19-note"><button class="btn btn-ghost btn-sm" data-goto="about">關於與授權</button></p>` : ''}`;
+    // 12-10 手機版：設定從「我的」右上角進來，頁首放返回鍵
+    if (window.V2 && V2.isPhone && V2.isPhone()) {
+      const hd = document.createElement('div');
+      hd.className = 'v2-head m-back';
+      hd.innerHTML = `<button type="button" class="m-icon-btn" aria-label="返回我的" style="margin-left:0">${V2.I.chev.replace('<path d="m9 5 7 7-7 7"/>', '<path d="m15 5-7 7 7 7"/>')}</button><h1 class="v2-h1">設定</h1>`;
+      hd.querySelector('button').onclick = () => T.goto('v2-progress');
+      view.insertBefore(hd, view.firstChild);
+    }
     // v3.9.4 帳號與購買：會員功能有啟用才顯示（開發用或未啟用的版本看不到）
     const drawAcct = (st) => {
       const card = view.querySelector('#acctCard');

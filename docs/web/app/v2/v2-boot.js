@@ -192,6 +192,7 @@
   V['v2-library'] = { id: 'v2-library', label: '講義庫', icon: '', render: renderLibrary };
   V['v2-topic'] = { id: 'v2-topic', label: '專題講義', icon: '', hidden: true, render: (...a) => V2.renderTopic(...a) };
   V['v2-mustread'] = { id: 'v2-mustread', label: '開始前必讀', icon: '', hidden: true, render: (...a) => V2.renderMustRead(...a) };
+  V['v2-audio'] = { id: 'v2-audio', label: '講義口播', icon: '', hidden: true, render: (...a) => V2.renderAudio(...a) };
   V['v2-progress'] = { id: 'v2-progress', label: '我的進度', icon: '', render: renderProgress };
   V['v2-appendix'] = { id: 'v2-appendix', label: '附錄', icon: '', render: renderAppendix };
   // v3.2 鍵盤：開著的對話框（抽屜、引導、搜尋）把 Tab 焦點留在框內，Shift+Tab 反向循環

@@ -32,7 +32,7 @@
     ];
     const ai = T.state.ai || {};
     root.innerHTML = `<div class="v2-wrap">
-      <div class="v2-head"><div><p class="v2-sub">平常不用來這裡，今日路徑會帶你走。需要時再翻附錄。</p><h1 class="v2-h1">附錄</h1></div></div>
+      <div class="v2-head"><div><p class="v2-sub">平常不用來這裡，今日路徑會帶你走。需要時再翻附錄。</p><h1 class="v2-h1">${V2.isPhone && V2.isPhone() ? '題庫' : '附錄'}</h1></div></div>
       <section class="apx">${items.map(([id, t, d, ic]) => `<button type="button" data-go="${id}"><span class="apx-ic">${I[ic] || I.book}</span><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</section>
       <section class="g-card" aria-label="用手機讀"><div class="kg-cta"><div><b>用手機讀</b><span>在家連同一個 Wi-Fi，在外面裝免費的 Tailscale，進度和電腦同一份</span></div><button type="button" class="v2-btn small" id="phoneGuide">怎麼設定</button></div></section>
       <section class="g-card" style="display:flex;flex-direction:column;gap:12px" aria-labelledby="aiT">
@@ -67,6 +67,8 @@
       </section>
     </div>`;
     root.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => T.goto(b.dataset.go); });
+    // 12-10 手機版：AI 教練與回報問題收成一行；用詞說明、外觀不顯示（版面見 app/m.css）
+    if (V2.mFold) V2.mFold(root, ['AI 學習教練', '遇到問題時']);
     // v3.9.1 用手機讀：到設定頁並捲到「用手機刷題」
     root.querySelector('#phoneGuide').onclick = () => { try { sessionStorage.setItem('tle_goto_lan', '1'); } catch (e) { /* 沒有也沒關係 */ } T.goto('settings19'); };
     const msg = root.querySelector('#aiMsg');
